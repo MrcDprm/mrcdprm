@@ -42,6 +42,9 @@ LANG_COLOR = {
 # Dil kartına sayılmayan repolar (bu profil reposu SVG ve script'ten ibaret)
 SKIP_REPOS = {"mrcdprm"}
 
+# Dil kartına sayılmayan diller: ders sitelerindeki MDX dosyaları kod değil, ders metni
+SKIP_LANGUAGES = {"MDX", "Markdown"}
+
 
 # ---------------------------------------------------------------- API
 
@@ -277,6 +280,8 @@ def main() -> None:
         if r["name"].lower() in SKIP_REPOS:
             continue
         for name, size in request(r["languages_url"], token).items():
+            if name in SKIP_LANGUAGES:
+                continue
             lang_bytes[name] = lang_bytes.get(name, 0) + size
     lang_total = sum(lang_bytes.values()) or 1
     top = sorted(lang_bytes.items(), key=lambda kv: -kv[1])[:8]
