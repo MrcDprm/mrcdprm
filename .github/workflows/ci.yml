@@ -1,0 +1,65 @@
+# Her PR'da ve main'e her push'ta lint, tip ve test kontrollerini çalıştırır.
+# İş yalnızca okuma yetkisiyle çalışır, hiçbir dala yazmaz; main koruması bu işin geçmesini bekler.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # PR'da yeni push eski çalışmayı iptal eder; main'de her commit'in sonucu kalır
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Lint, tip ve birim testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Kilit dosyasındaki her paket tam sürümü ve SHA-256 özetiyle kurulur.
+      # Özeti tutmayan ya da kaynaktan derlenmesi gereken bir paket kurulmaz.
+      - name: Install tools
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r requirements-dev.txt
+
+      - name: Lint Python
+        run: ruff check .
+
+      - name: Check Pac-Man script syntax
+        run: node --check .github/scripts/pacman.mjs
+
+      # actionlint'in sürümü ve arşivin SHA-256 özeti sabit: indirilen dosya değişmişse adım durur.
+      # Runner'daki shellcheck ile run bloklarındaki kabuk kodunu da denetler. actionlint shellcheck'i
+      # bulamazsa bu denetimi sessizce atlar; ilk satır shellcheck yoksa adımı durdurur, varsa sürümünü yazar.
+      - name: Lint workflows
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          shellcheck --version
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 3 --retry-all-errors -o "$archive" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+      - name: Type check
+        run: mypy
+
+      - name: Unit tests
+        run: pytest
