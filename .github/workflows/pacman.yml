@@ -1,0 +1,84 @@
+name: Generate Pac-Man Animation
+
+# Katkı tablosundan Pac-Man animasyonu üretir ve README'nin okuduğu output dalına yazar.
+# Üretim ve yayın ayrı işlerde: dış paket yalnızca okuma yetkili jetonla çalışır,
+# output dalına yazan iş ise GitHub'ın artifact action'ı dışında yalnızca git komutları çalıştırır.
+
+on:
+  schedule:
+    - cron: "41 3 * * *"     # her gün 03:41 UTC; saat başları yoğun olduğu için kaydırıldı
+  workflow_dispatch:           # Actions sekmesinden elle de tetiklenebilir
+  push:
+    branches:
+      - main
+  pull_request:                # PR'da yalnızca üretir, output dalına yazmaz
+    paths:
+      - ".github/scripts/pacman.mjs"
+      - ".github/workflows/pacman.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pacman-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Paket sürümü sabit; --ignore-scripts, paketin ve bağımlılıklarının kurulurken kod çalıştırmasını engeller
+      - name: Generate Pac-Man SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.repository_owner }}
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts pacman-contribution-graph@5.5.2
+          node .github/scripts/pacman.mjs "$GH_USER" dist
+
+      - name: Upload SVGs
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacman-svg
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # Yalnızca main'de yayınlar: PR'lar ve başka daldan elle başlatılan çalışmalar profile ulaşmaz
+  publish:
+    needs: generate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Download SVGs
+        uses: actions/download-artifact@v4
+        with:
+          name: pacman-svg
+          path: dist
+
+      # output dalı her seferinde tek commit'le baştan yazılır; yalnızca iki SVG adıyla eklenir
+      - name: Push SVGs to the output branch
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b output
+          git add pacman-contribution-graph.svg pacman-contribution-graph-dark.svg
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "chore(pacman): refresh pac-man animation"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
