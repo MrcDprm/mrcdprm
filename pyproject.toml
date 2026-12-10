@@ -1,0 +1,22 @@
+# Bu repo bir Python paketi değil. Dosya yalnızca lint, tip ve test araçlarının ayarlarını tutar;
+# CI ve yerel çalıştırma aynı ayarları kullanır.
+
+[tool.ruff]
+target-version = "py312"
+# Testler scripts/ altındaki betikleri modül olarak içe aktarır
+src = [".", "scripts"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["scripts", "tests"]
+mypy_path = "scripts"
+
+# SciPy tip bilgisi taşımıyor; banner betiğindeki iki SciPy çağrısı tipsiz kalır
+[[tool.mypy.overrides]]
+module = ["scipy.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]

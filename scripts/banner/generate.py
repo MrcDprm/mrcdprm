@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Profil banner'ını (assets/banner-dark.svg, assets/banner-light.svg) üretir.
 
 Fotoğraf 1 bitlik noktalara çevrilir (Floyd-Steinberg), noktaların bir kısmı
@@ -13,7 +12,6 @@ Yerelde bir kez çalıştırılır (her gün değil):
 from __future__ import annotations
 
 import html
-import math
 from pathlib import Path
 
 import numpy as np
@@ -204,7 +202,7 @@ def runs_path(pts: np.ndarray) -> str:
 # ---------------------------------------------------------------- silüet
 
 
-def skyline(t: dict, rng: np.random.Generator) -> str:
+def skyline(t: dict[str, str], rng: np.random.Generator) -> str:
     """Pencerenin altına ince bir İstanbul silüeti: binalar, cami, Galata Kulesi, yanan pencereler."""
     base, left, right = 628, 14, 1186
     parts = [f'<g fill="{t["city"]}">']
@@ -271,11 +269,11 @@ def render(theme: str, portrait: np.ndarray, shapes: list[np.ndarray], rng: np.r
     frames = [src, src, code, code, brace, brace, prompt, prompt, src, src]
 
     p: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        'role="img" aria-labelledby="t d">',
+        (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+         'role="img" aria-labelledby="t d">'),
         '<title id="t">Miraç Deprem · Full-stack Software Developer</title>',
-        '<desc id="d">Animated terminal profile: a dithered portrait whose dots flow into code symbols, '
-        'a system info panel and an Istanbul skyline.</desc>',
+        ('<desc id="d">Animated terminal profile: a dithered portrait whose dots flow into code symbols, '
+         'a system info panel and an Istanbul skyline.</desc>'),
         "<defs>",
         f'<clipPath id="win"><rect x="12" y="12" width="{W - 24}" height="{H - 24}" rx="14"/></clipPath>',
         '<clipPath id="vis"><rect x="44" y="116" width="396" height="426" rx="4"/></clipPath>',
@@ -284,19 +282,19 @@ def render(theme: str, portrait: np.ndarray, shapes: list[np.ndarray], rng: np.r
         f'<rect x="12" y="12" width="{W - 24}" height="{H - 24}" rx="14" fill="{t["surface"]}" stroke="{t["line"]}"/>',
         f'<path d="M12 60H{W - 12}" stroke="{t["line"]}"/>',
         # Pencere düğmeleri: amber ışık + iki sönük
-        f'<circle cx="36" cy="36" r="6" fill="{t["accent"]}"/>'
-        f'<circle cx="56" cy="36" r="6" fill="{t["line"]}"/><circle cx="76" cy="36" r="6" fill="{t["line"]}"/>',
-        f'<text x="{W / 2}" y="41" text-anchor="middle" fill="{t["muted"]}" font-family="{MONO}" '
-        'font-size="13" letter-spacing=".4">mirac@istanbul: ~ $ ./whoami --live</text>',
+        (f'<circle cx="36" cy="36" r="6" fill="{t["accent"]}"/>'
+         f'<circle cx="56" cy="36" r="6" fill="{t["line"]}"/><circle cx="76" cy="36" r="6" fill="{t["line"]}"/>'),
+        (f'<text x="{W / 2}" y="41" text-anchor="middle" fill="{t["muted"]}" font-family="{MONO}" '
+         'font-size="13" letter-spacing=".4">mirac@istanbul: ~ $ ./whoami --live</text>'),
         # Sol panel
         f'<rect x="32" y="78" width="420" height="476" rx="6" fill="{t["elevated"]}" stroke="{t["line"]}"/>',
         f'<path d="M32 112H452" stroke="{t["line"]}"/>',
-        f'<text x="46" y="100" fill="{t["accent"]}" font-family="{MONO}" font-size="13" '
-        'font-weight="700" letter-spacing="1.2">VISUAL.MAP</text>',
-        f'<text x="438" y="100" text-anchor="end" fill="{t["subtle"]}" font-family="{MONO}" '
-        f'font-size="11">{GRID_W}×{GRID_H} / 1-BIT</text>',
-        f'<path d="M48 128h12M48 128v12M436 128h-12M436 128v12M48 528h12M48 528v-12M436 528h-12M436 528v-12" '
-        f'fill="none" stroke="{t["accent"]}" opacity=".5"/>',
+        (f'<text x="46" y="100" fill="{t["accent"]}" font-family="{MONO}" font-size="13" '
+         'font-weight="700" letter-spacing="1.2">VISUAL.MAP</text>'),
+        (f'<text x="438" y="100" text-anchor="end" fill="{t["subtle"]}" font-family="{MONO}" '
+         f'font-size="11">{GRID_W}×{GRID_H} / 1-BIT</text>'),
+        (f'<path d="M48 128h12M48 128v12M436 128h-12M436 128v12M48 528h12M48 528v-12M436 528h-12M436 528v-12" '
+         f'fill="none" stroke="{t["accent"]}" opacity=".5"/>'),
         '<g clip-path="url(#vis)" shape-rendering="crispEdges">',
     ]
 
@@ -347,15 +345,15 @@ def render(theme: str, portrait: np.ndarray, shapes: list[np.ndarray], rng: np.r
     p += [
         f'<rect x="472" y="78" width="696" height="476" rx="6" fill="{t["elevated"]}" stroke="{t["line"]}"/>',
         f'<path d="M472 112H1168" stroke="{t["line"]}"/>',
-        f'<text x="488" y="100" fill="{t["accent"]}" font-family="{MONO}" font-size="13" '
-        'font-weight="700" letter-spacing="1.2">SYSTEM.INFO</text>',
-        f'<circle cx="958" cy="95" r="4" fill="{t["accent"]}">'
-        '<animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></circle>',
+        (f'<text x="488" y="100" fill="{t["accent"]}" font-family="{MONO}" font-size="13" '
+         'font-weight="700" letter-spacing="1.2">SYSTEM.INFO</text>'),
+        (f'<circle cx="958" cy="95" r="4" fill="{t["accent"]}">'
+         '<animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></circle>'),
         f'<text x="969" y="100" fill="{t["accent"]}" font-family="{MONO}" font-size="12" font-weight="700">LIVE</text>',
-        f'<rect x="1018" y="84" width="134" height="22" rx="11" fill="{t["accent"]}" fill-opacity=".14" '
-        f'stroke="{t["accent"]}" stroke-opacity=".6"/>',
-        f'<text x="1085" y="100" text-anchor="middle" fill="{t["accent"]}" font-family="{MONO}" '
-        'font-size="13" font-weight="700">@MrcDprm</text>',
+        (f'<rect x="1018" y="84" width="134" height="22" rx="11" fill="{t["accent"]}" fill-opacity=".14" '
+         f'stroke="{t["accent"]}" stroke-opacity=".6"/>'),
+        (f'<text x="1085" y="100" text-anchor="middle" fill="{t["accent"]}" font-family="{MONO}" '
+         'font-size="13" font-weight="700">@MrcDprm</text>'),
     ]
 
     size, right, y = 14, 1150.0, 142.0
@@ -365,22 +363,22 @@ def render(theme: str, portrait: np.ndarray, shapes: list[np.ndarray], rng: np.r
         x0, x1 = 490 + lw + 12, right - vw - 12
         dots = "".join(f"M{num(x)} {num(y - 4)}h1" for x in np.arange(x0, x1, 5.0))
         p += [
-            f'<text x="490" y="{num(y)}" font-family="{MONO}" font-size="{size}" '
-            f'textLength="{num(lw)}" lengthAdjust="spacingAndGlyphs">'
-            f'<tspan fill="{t[GROUP_COLOR[group]]}">{group}</tspan>'
-            f'<tspan fill="{t["muted"]}">.{html.escape(key)}</tspan></text>',
+            (f'<text x="490" y="{num(y)}" font-family="{MONO}" font-size="{size}" '
+             f'textLength="{num(lw)}" lengthAdjust="spacingAndGlyphs">'
+             f'<tspan fill="{t[GROUP_COLOR[group]]}">{group}</tspan>'
+             f'<tspan fill="{t["muted"]}">.{html.escape(key)}</tspan></text>'),
             f'<path d="{dots}" stroke="{t["line"]}" shape-rendering="crispEdges"/>',
-            f'<text x="{num(right)}" y="{num(y)}" text-anchor="end" fill="{t["ink"]}" font-family="{MONO}" '
-            f'font-size="{size}" textLength="{num(vw)}" lengthAdjust="spacingAndGlyphs">{html.escape(value)}</text>',
+            (f'<text x="{num(right)}" y="{num(y)}" text-anchor="end" fill="{t["ink"]}" font-family="{MONO}" '
+             f'font-size="{size}" textLength="{num(vw)}" lengthAdjust="spacingAndGlyphs">{html.escape(value)}</text>'),
         ]
         y += 24
 
     p += [
         f'<path d="M488 512H1152" stroke="{t["line"]}"/>',
-        f'<text x="490" y="534" fill="{t["accent"]}" font-family="{MONO}" font-size="11">'
-        "● building · shipping · learning</text>",
-        f'<text x="1150" y="534" text-anchor="end" fill="{t["subtle"]}" font-family="{MONO}" font-size="11">'
-        "UTC+3 · ISTANBUL NODE</text>",
+        (f'<text x="490" y="534" fill="{t["accent"]}" font-family="{MONO}" font-size="11">'
+         "● building · shipping · learning</text>"),
+        (f'<text x="1150" y="534" text-anchor="end" fill="{t["subtle"]}" font-family="{MONO}" font-size="11">'
+         "UTC+3 · ISTANBUL NODE</text>"),
         f'<g clip-path="url(#win)">{skyline(t, rng)}</g>',
         "</svg>",
     ]
