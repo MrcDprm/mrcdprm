@@ -1,0 +1,12 @@
+# Doğrudan kullandığımız lint, tip ve test araçları.
+# Kurulum kilit dosyasından yapılır: python -m pip install -r requirements-dev.txt
+# Bu dosya değişince kilit dosyası yeniden üretilir:
+#   uv pip compile requirements-dev.in --universal --python-version 3.12 --generate-hashes -o requirements-dev.txt
+ruff==0.17.6
+mypy==2.4.1
+pytest==9.2.0
+# Banner betiğinin tip kontrolü numpy ve Pillow'un kendi tip bilgisini kullanır
+numpy==2.5.5
+pillow==13.0.0
+# Windows'ta işletim sisteminin saat dilimi veritabanı yok; zoneinfo bu paketi kullanır
+tzdata==2026.6; sys_platform == "win32"
