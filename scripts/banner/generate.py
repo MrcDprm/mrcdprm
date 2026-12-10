@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Profil banner'ını (assets/banner-dark.svg, assets/banner-light.svg) üretir.
 
 Fotoğraf 1 bitlik noktalara çevrilir (Floyd-Steinberg), noktaların bir kısmı

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """İstatistik, streak ve dil kartlarını SVG olarak üretir (sadece standart kütüphane).
 
 Ortak servisler (github-readme-stats, streak-stats) sık sık çöküyor ya da kota
