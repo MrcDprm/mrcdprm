@@ -17,6 +17,7 @@ import json
 import os
 import urllib.request
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 API = "https://api.github.com"
@@ -45,11 +46,16 @@ SKIP_REPOS = {"mrcdprm"}
 # Dil kartına sayılmayan diller: ders sitelerindeki MDX dosyaları kod değil, ders metni
 SKIP_LANGUAGES = {"MDX", "Markdown"}
 
+# Tema: renk adından renk koduna
+type Theme = dict[str, str]
+# Seri: gün sayısı, ilk gün, son gün; seri yoksa iki gün de None
+type Streak = tuple[int, dt.date | None, dt.date | None]
+
 
 # ---------------------------------------------------------------- API
 
 
-def request(url: str, token: str, body: dict | None = None):
+def request(url: str, token: str, body: dict[str, Any] | None = None) -> Any:
     data = json.dumps(body).encode() if body else None
     req = urllib.request.Request(url, data=data, headers={
         "Authorization": f"Bearer {token}",
@@ -61,11 +67,12 @@ def request(url: str, token: str, body: dict | None = None):
         return json.loads(r.read().decode())
 
 
-def graphql(query: str, variables: dict, token: str) -> dict:
+def graphql(query: str, variables: dict[str, Any], token: str) -> dict[str, Any]:
     res = request(f"{API}/graphql", token, {"query": query, "variables": variables})
     if res.get("errors"):
         raise SystemExit(f"GraphQL hatası: {res['errors']}")
-    return res["data"]
+    data: dict[str, Any] = res["data"]
+    return data
 
 
 YEAR_QUERY = """
@@ -82,12 +89,17 @@ query($login:String!,$from:DateTime!,$to:DateTime!){
 """
 
 
+def today_in(tz: str) -> dt.date:
+    """Verilen saat dilimine göre bugünün tarihi. Testler bu fonksiyonu sabit bir günle değiştirir."""
+    return dt.datetime.now(ZoneInfo(tz)).date()
+
+
 def fetch_days(user: str, token: str, tz: str) -> tuple[list[tuple[dt.date, int]], dict[str, int]]:
     """Hesap açıldığından bugüne her günün katkı sayısı ve toplam commit/issue/PR sayıları."""
     created = graphql("query($l:String!){user(login:$l){createdAt}}", {"l": user}, token)["user"]["createdAt"]
     # "Bugün" kullanıcının saat dilimine göre: UTC'ye göre alınırsa gece yarısından sonraki
     # katkılar (İstanbul'da 00:00-03:00) bir sonraki çalışmaya kadar sayılmaz
-    today = dt.datetime.now(ZoneInfo(tz)).date()
+    today = today_in(tz)
     days: dict[dt.date, int] = {}
     totals = {"commits": 0, "issues": 0, "prs": 0}
     # GraphQL tek sorguda en fazla 1 yıl veriyor; yıl yıl istenir
@@ -105,8 +117,9 @@ def fetch_days(user: str, token: str, tz: str) -> tuple[list[tuple[dt.date, int]
     return sorted(days.items()), totals
 
 
-def fetch_repos(user: str, token: str) -> list[dict]:
-    repos, page = [], 1
+def fetch_repos(user: str, token: str) -> list[dict[str, Any]]:
+    repos: list[dict[str, Any]] = []
+    page = 1
     while True:
         batch = request(f"{API}/users/{user}/repos?per_page=100&type=owner&page={page}", token)
         repos += batch
@@ -118,9 +131,9 @@ def fetch_repos(user: str, token: str) -> list[dict]:
 # ---------------------------------------------------------------- hesaplar
 
 
-def streaks(days: list[tuple[dt.date, int]]):
+def streaks(days: list[tuple[dt.date, int]]) -> tuple[Streak, Streak]:
     """(mevcut seri, başlangıç, bitiş) ve (en uzun seri, başlangıç, bitiş)."""
-    longest = (0, None, None)
+    longest: Streak = (0, None, None)
     run, start = 0, None
     for day, count in days:
         if count:
@@ -172,14 +185,14 @@ def esc(s: str) -> str:
 # ---------------------------------------------------------------- kartlar
 
 
-def frame(w: int, h: int, t: dict, label: str, body: str) -> str:
+def frame(w: int, h: int, t: Theme, label: str, body: str) -> str:
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
             f'role="img" aria-label="{esc(label)}" font-family="{FONT}">'
             f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="{t["bg"]}" stroke="{t["line"]}"/>'
             f"{body}</svg>")
 
 
-def streak_card(t: dict, total: int, first: dt.date, last: dt.date, current, longest) -> str:
+def streak_card(t: Theme, total: int, first: dt.date | None, last: dt.date, current: Streak, longest: Streak) -> str:
     w, h = 1000, 200
     col = w / 3
     fire = ("M0-15c4 6 11 10 11 18a11 11 0 0 1-22 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-9 2-13z")
@@ -191,10 +204,10 @@ def streak_card(t: dict, total: int, first: dt.date, last: dt.date, current, lon
         f'<text x="{col / 2:.0f}" y="154" text-anchor="middle" font-size="12" fill="{t["subtle"]}">{esc(fmt_range(first, last))}</text>',
         # Mevcut seri: halka + alev
         f'<circle cx="{w / 2:.0f}" cy="76" r="42" fill="none" stroke="{t["track"]}" stroke-width="6"/>',
-        f'<circle cx="{w / 2:.0f}" cy="76" r="42" fill="none" stroke="{t["accent"]}" stroke-width="6" '
-        f'stroke-dasharray="230 34" transform="rotate(-62 {w / 2:.0f} 76)"/>',
-        f'<path d="{fire}" transform="translate({w / 2:.0f} 30) scale(.62)" fill="{t["accent"]}" '
-        f'stroke="{t["bg"]}" stroke-width="5" paint-order="stroke"/>',
+        (f'<circle cx="{w / 2:.0f}" cy="76" r="42" fill="none" stroke="{t["accent"]}" stroke-width="6" '
+         f'stroke-dasharray="230 34" transform="rotate(-62 {w / 2:.0f} 76)"/>'),
+        (f'<path d="{fire}" transform="translate({w / 2:.0f} 30) scale(.62)" fill="{t["accent"]}" '
+         f'stroke="{t["bg"]}" stroke-width="5" paint-order="stroke"/>'),
         f'<text x="{w / 2:.0f}" y="88" text-anchor="middle" font-size="32" font-weight="700" fill="{t["ink"]}">{current[0]}</text>',
         f'<text x="{w / 2:.0f}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="{t["accent"]}">Current Streak</text>',
         f'<text x="{w / 2:.0f}" y="170" text-anchor="middle" font-size="12" fill="{t["subtle"]}">{esc(fmt_range(current[1], current[2]))}</text>',
@@ -206,7 +219,7 @@ def streak_card(t: dict, total: int, first: dt.date, last: dt.date, current, lon
     return frame(w, h, t, "GitHub contribution streak", "".join(parts))
 
 
-def stats_card(t: dict, user: str, tiles: list[tuple[str, str]]) -> str:
+def stats_card(t: Theme, user: str, tiles: list[tuple[str, str]]) -> str:
     w, h = 495, 210
     parts = [
         f'<text x="24" y="38" font-size="16" font-weight="700" fill="{t["accent"]}">{esc(user)}</text>',
@@ -221,7 +234,7 @@ def stats_card(t: dict, user: str, tiles: list[tuple[str, str]]) -> str:
     return frame(w, h, t, f"{user} GitHub statistics", "".join(parts))
 
 
-def languages_card(t: dict, langs: list[tuple[str, int]], total: int) -> str:
+def languages_card(t: Theme, langs: list[tuple[str, int]], total: int) -> str:
     w, h = 495, 210
     x0, bar_w, y_bar = 24, w - 48, 66
     parts = [
