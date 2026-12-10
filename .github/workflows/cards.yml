@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cards
+  group: cards-${{ github.ref }}   # dallar birbirinin çalışmasını iptal etmesin
   cancel-in-progress: true
 
 jobs:
@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -40,11 +42,20 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/cards.py --user "${{ github.repository_owner }}" --out dist
 
+      # Dış action yerine düz git: yazma yetkili jetonu yalnızca GitHub'ın kendi action'ları ve bizim kodumuz görür.
+      # cards dalı her seferinde tek commit'le baştan yazılır. Altı kart adıyla eklenir: biri eksikse adım durur,
+      # README'deki görseller kırılmaz. Başka daldan elle başlatılan çalışma kartları üretir ama yayınlamaz.
       - name: Push cards to the cards branch
-        uses: crazy-max/ghaction-github-pages@v4
-        with:
-          target_branch: cards
-          build_dir: dist
-          commit_message: "chore(cards): refresh stat cards"
+        if: github.ref == 'refs/heads/main'
+        working-directory: dist
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b cards
+          git add card-streak-dark.svg card-streak-light.svg \
+                  card-stats-dark.svg card-stats-light.svg \
+                  card-languages-dark.svg card-languages-light.svg
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "chore(cards): refresh stat cards"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cards
