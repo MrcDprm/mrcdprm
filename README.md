@@ -35,7 +35,7 @@
 
 ### 01 · Stack
 
-<img src="https://skillicons.dev/icons?i=cs,dotnet,go,ts,js,py,cpp,java,php,react,nextjs,nodejs,express,fastapi,flutter,qt,postgres,mysql,redis,sqlite,docker,git,githubactions,linux,vercel&perline=13" alt="C#, .NET, Go, TypeScript, JavaScript, Python, C++, Java, PHP, React, Next.js, Node.js, Express, FastAPI, Flutter, Qt, PostgreSQL, MySQL, Redis, SQLite, Docker, Git, GitHub Actions, Linux, Vercel">
+<img src="https://skillicons.dev/icons?i=cs,dotnet,go,ts,js,py,cpp,java,react,nextjs,astro,nodejs,express,fastapi,flutter,qt,postgres,redis,sqlite,docker,git,githubactions,linux,vercel&perline=12" alt="C#, .NET, Go, TypeScript, JavaScript, Python, C++, Java, React, Next.js, Astro, Node.js, Express, FastAPI, Flutter, Qt, PostgreSQL, Redis, SQLite, Docker, Git, GitHub Actions, Linux, Vercel">
 
 </div>
 
@@ -60,7 +60,7 @@ End-to-end encrypted P2P messaging. A Go networking and crypto core connects ove
 
 **🐑 Sheep & Wolf** &nbsp;<sub>iPhone · App Store</sub>
 <br>
-Calm sheep and wolf logic puzzle for iPhone: 300 offline Takuzu levels with exactly one solution each, a daily puzzle generated on the phone from the date, and hints that explain the next step. No account, no ads.
+Calm sheep and wolf logic puzzle for iPhone: 300 offline Takuzu levels with exactly one solution each, endless free play on 6×6 and 8×8 boards, a daily puzzle generated on the phone from the date, Game Center leaderboards and hints that explain the next step. No account, no ads.
 <br>
 `React Native` `Expo` `TypeScript`
 <br>
@@ -119,13 +119,13 @@ End-to-end encrypted file sharing: files are encrypted on the device and the key
 <tr>
 <td width="50%" valign="top">
 
-**🎬 Seans** &nbsp;<sub>web · live</sub>
+**🧠 Neuron 101** &nbsp;<sub>learning site · live</sub>
 <br>
-Cinema booking with a live seat map, seat holds that expire, Stripe payments, signed QR tickets and a door check screen for staff.
+Teaches AI and machine learning from the ground up with step-by-step animations: 130 topics in 13 units, from vectors and derivatives to GANs, in Turkish and English. Hands-on scenes recompute each step from your own input, and every topic comes with code and a Colab notebook.
 <br>
-`React` `Express` `PostgreSQL`
+`Astro` `React` `TypeScript`
 <br>
-→ [repo](https://github.com/MrcDprm/movie-reservation-system) · [live demo](https://seans.miracdeprem.com)
+→ [repo](https://github.com/MrcDprm/neuron101) · [live site](https://neuron101.miracdeprem.com)
 
 </td>
 <td width="50%" valign="top">
