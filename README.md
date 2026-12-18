@@ -11,8 +11,8 @@
 
 <a href="https://www.miracdeprem.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=F5C77E&center=true&vCenter=true&width=820&lines=Full-stack+Software+Developer;Web%2C+desktop+and+mobile+apps%2C+live+or+downloadable;Now+building+Odd+Lives%2C+an+iPhone+walking+game;Computer+Engineering%2C+Class+of+2026+%C2%B7+Istanbul">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=A64D0A&center=true&vCenter=true&width=820&lines=Full-stack+Software+Developer;Web%2C+desktop+and+mobile+apps%2C+live+or+downloadable;Now+building+Odd+Lives%2C+an+iPhone+walking+game;Computer+Engineering%2C+Class+of+2026+%C2%B7+Istanbul" alt="Full-stack Software Developer">
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=F5C77E&center=true&vCenter=true&width=820&lines=Full-stack+Software+Developer;Web%2C+desktop+and+mobile+apps%2C+live+or+downloadable;Computer+Engineering%2C+Class+of+2026+%C2%B7+Istanbul">
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=A64D0A&center=true&vCenter=true&width=820&lines=Full-stack+Software+Developer;Web%2C+desktop+and+mobile+apps%2C+live+or+downloadable;Computer+Engineering%2C+Class+of+2026+%C2%B7+Istanbul" alt="Full-stack Software Developer">
   </picture>
 </a>
 
@@ -106,13 +106,13 @@ Ask an AI model about documents full of Turkish personal data without sending th
 </td>
 <td width="50%" valign="top">
 
-**📦 Zarf** &nbsp;<sub>web + CLI · live</sub>
+**🏃 Odd Lives** &nbsp;<sub>iPhone · App Store</sub>
 <br>
-End-to-end encrypted file sharing: files are encrypted on the device and the key stays in the part of the link after `#`, so the server never sees it. Send a link, request files, or send with a short code, in the browser or from the command line.
+An iPhone game that motivates you to walk and run: a pixel character grows with your real steps and races players near its level every evening, from a 60-meter sprint to the marathon. Steps are the only fuel, with no energy system and no paid power, and races are simulated with a physiology model. Live in 31 countries in Turkish, English and Italian.
 <br>
-`Go` `TypeScript` `WebRTC`
+`React Native` `Fastify` `PostgreSQL`
 <br>
-→ [repo](https://github.com/MrcDprm/zarf-file-share) · [live demo](https://zarf.miracdeprem.com)
+→ [project page](https://www.miracdeprem.com/projects/odd-lives) · [App Store](https://apps.apple.com/gb/app/odd-lives/id6832018641)
 
 </td>
 </tr>
