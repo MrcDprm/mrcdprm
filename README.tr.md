@@ -18,8 +18,8 @@
 
 <a href="https://www.miracdeprem.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=F5C77E&center=true&vCenter=true&width=820&lines=Full-stack+Yaz%C4%B1l%C4%B1m+Geli%C5%9Ftirici;Yay%C4%B1nda+olan+web%2C+masa%C3%BCst%C3%BC+ve+mobil+uygulamalar;Bilgisayar+M%C3%BChendisli%C4%9Fi%2C+2026+mezunu+%C2%B7+%C4%B0stanbul">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=A64D0A&center=true&vCenter=true&width=820&lines=Full-stack+Yaz%C4%B1l%C4%B1m+Geli%C5%9Ftirici;Yay%C4%B1nda+olan+web%2C+masa%C3%BCst%C3%BC+ve+mobil+uygulamalar;Bilgisayar+M%C3%BChendisli%C4%9Fi%2C+2026+mezunu+%C2%B7+%C4%B0stanbul" alt="Full-stack Yazılım Geliştirici">
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=F5C77E&center=true&vCenter=true&width=820&lines=Full-stack+Yaz%C4%B1l%C4%B1m+Geli%C5%9Ftirici;Canl%C4%B1+ya+da+indirilebilir+web%2C+masa%C3%BCst%C3%BC%2C+mobil+uygulamalar;Bilgisayar+M%C3%BChendisli%C4%9Fi%2C+2026+mezunu+%C2%B7+%C4%B0stanbul">
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=A64D0A&center=true&vCenter=true&width=820&lines=Full-stack+Yaz%C4%B1l%C4%B1m+Geli%C5%9Ftirici;Canl%C4%B1+ya+da+indirilebilir+web%2C+masa%C3%BCst%C3%BC%2C+mobil+uygulamalar;Bilgisayar+M%C3%BChendisli%C4%9Fi%2C+2026+mezunu+%C2%B7+%C4%B0stanbul" alt="Full-stack Yazılım Geliştirici">
   </picture>
 </a>
 
@@ -80,7 +80,7 @@ iPhone için sakin bir koyun ve kurt mantık bulmacası: her biri tek çözüml�
 
 **🔧 Tamirhane** &nbsp;<sub>web · canlı</sub>
 <br>
-Tamir atölyeleri için yazılım: yazdırılabilir fişle cihaz kabulü, iş emirleri, müşterinin takip linkinden onayladığı teklifler, parça stoğu ve ödemeler. Çok kiracılı; MCP sunucusu sayesinde Claude gibi bir yapay zeka asistanı iş emirlerine ve stoğa bakabilir.
+Tamir atölyeleri için yazılım: yazdırılabilir fişle cihaz kabulü, iş emirleri, müşterinin takip linkinden onayladığı teklifler, parça stoku ve ödemeler. Çok kiracılı; MCP sunucusu sayesinde Claude gibi bir yapay zeka asistanı iş emirlerine ve stoka bakabilir.
 <br>
 `C#` `ASP.NET Core` `PostgreSQL`
 <br>
@@ -115,7 +115,7 @@ Kişisel veri içeren Türkçe belgeler hakkında, o verileri göndermeden bir y
 
 **🏃 Odd Lives** &nbsp;<sub>iPhone · App Store</sub>
 <br>
-Yürümeye ve koşmaya teşvik eden bir iPhone oyunu: piksel bir karakter gerçek adımlarınla gelişir ve her akşam kendi seviyesine yakın oyuncularla yarışır, 60 metreden maratona kadar. Tek yakıt adımlar; enerji sistemi ve parayla güç yok. Yarışlar bir fizyoloji modeliyle simüle edilir. 31 ülkede Türkçe, İngilizce ve İtalyanca yayında.
+Yürümeye ve koşmaya teşvik eden bir iPhone oyunu: piksel bir karakter gerçek adımlarınla gelişir ve her akşam kendi seviyesine yakın oyuncularla 60 metre sprintten maratona kadar yarışır. Tek yakıt adımlar; enerji sistemi ve parayla satın alınan güç yok. Yarışlar bir fizyoloji modeliyle simüle edilir. 31 ülkede Türkçe, İngilizce ve İtalyanca yayında.
 <br>
 `React Native` `Fastify` `PostgreSQL`
 <br>
