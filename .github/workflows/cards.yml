@@ -1,26 +1,42 @@
-name: Refresh Stat Cards
+name: Refresh Theme and Cards
 
-# Streak, istatistik ve dil kartlarını her saat yeniden üretir.
-# Kartlar main'e değil ayrı "cards" dalına yazılır: main'de bot commit'i olmaz,
+# Profilin banner'ını ve etkinlik kartını hazırlar. İki iş yapar:
+#   1. Her saat kartı yeniden üretir, son seçilen tema korunur.
+#   2. Tema değiştirir: Actions sekmesinde bu iş akışında Run workflow'a basıp listeden tema seç
+#      ya da: gh workflow run cards.yml -f theme=bogaz
+# Görseller main'e değil ayrı "cards" dalına yazılır: main'de bot commit'i olmaz,
 # bot katkıda bulunanlar listesine girmez, katkı tablosuna da sayılmaz.
 
 on:
   schedule:
     - cron: "17 * * * *"     # her saat (sadece cards dalı değişir, katkılara sayılmaz)
   workflow_dispatch:           # Actions sekmesinden elle de tetiklenebilir
+    inputs:
+      theme:
+        description: Profilde görünecek tema
+        type: choice
+        default: aynı kalsın
+        # Buradaki adlar themes/ altındaki klasörlerdir; ikisi ayrı düşerse testler hata verir
+        options:
+          - aynı kalsın
+          - sade
+          - vitrin
+          - bogaz
+          - terminal
   push:
     branches:
       - main
     paths:
       - "scripts/cards.py"
+      - "themes/**"
       - ".github/workflows/cards.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: cards-${{ github.ref }}   # dallar birbirinin çalışmasını iptal etmesin
-  cancel-in-progress: true
+  group: cards-${{ github.ref }}   # dallar birbirinin çalışmasını etkilemesin
+  cancel-in-progress: false        # saatlik çalışma, sürmekte olan tema değişikliğini iptal etmesin
 
 jobs:
   cards:
@@ -37,13 +53,28 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Elle seçim yoksa son tema cards dalındaki theme.txt'den okunur. Dal alınamazsa adım durur ve
+      # yayındaki görseller olduğu gibi kalır; dosya henüz yoksa sade ile başlanır.
+      - name: Pick theme
+        id: theme
+        env:
+          CHOICE: ${{ inputs.theme }}
+        run: |
+          theme="$CHOICE"
+          if [ -z "$theme" ] || [ "$theme" = "aynı kalsın" ]; then
+            git fetch -q --depth=1 origin cards
+            theme="$(git show FETCH_HEAD:theme.txt 2>/dev/null || echo sade)"
+          fi
+          echo "name=$theme" >> "$GITHUB_OUTPUT"
+
       - name: Generate cards
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/cards.py --user "${{ github.repository_owner }}" --out dist
+          THEME: ${{ steps.theme.outputs.name }}
+        run: python scripts/cards.py --user "${{ github.repository_owner }}" --theme "$THEME" --out dist
 
       # Dış action yerine düz git: yazma yetkili jetonu yalnızca GitHub'ın kendi action'ları ve bizim kodumuz görür.
-      # cards dalı her seferinde tek commit'le baştan yazılır. Altı kart adıyla eklenir: biri eksikse adım durur,
+      # cards dalı her seferinde tek commit'le baştan yazılır. Dosyalar adıyla eklenir: biri eksikse adım durur,
       # README'deki görseller kırılmaz. Başka daldan elle başlatılan çalışma kartları üretir ama yayınlamaz.
       - name: Push cards to the cards branch
         if: github.ref == 'refs/heads/main'
@@ -52,10 +83,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git init -q -b cards
-          git add card-streak-dark.svg card-streak-light.svg \
-                  card-stats-dark.svg card-stats-light.svg \
-                  card-languages-dark.svg card-languages-light.svg
+          git add banner-dark.svg banner-light.svg \
+                  card-activity-dark.svg card-activity-light.svg \
+                  theme.txt
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "chore(cards): refresh stat cards"
+              commit -q -m "chore(cards): refresh theme and activity card"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cards

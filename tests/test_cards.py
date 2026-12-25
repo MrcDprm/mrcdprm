@@ -1,4 +1,4 @@
-"""scripts/cards.py için birim testleri: seri hesabı, biçimlendirme, GitHub istekleri ve uçtan uca kart üretimi.
+"""scripts/cards.py için birim testleri: seri hesabı, etkinlik kartı, temalar, GitHub istekleri ve uçtan uca üretim.
 
 Testler ağa çıkmaz; ağ çağrıları ve bugünün tarihi sahte fonksiyonlarla değiştirilir.
 """
@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import json
+import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -20,8 +21,12 @@ import pytest
 import cards
 
 SVG = "{http://www.w3.org/2000/svg}"
-THEME = cards.THEMES["dark"]
-EMPTY: cards.Streak = (0, None, None)
+ROOT = Path(__file__).resolve().parents[1]
+THEME = cards.load_theme("sade")["dark"]
+# cards.py'nin yazdığı ve cards.yml'in adıyla yayınladığı dosyalar
+PUBLISHED = {
+    "banner-dark.svg", "banner-light.svg", "card-activity-dark.svg", "card-activity-light.svg", "theme.txt",
+}
 
 
 def day(n: int) -> dt.date:
@@ -39,44 +44,33 @@ def parse(svg: str) -> ET.Element:
 
 
 def texts(root: ET.Element) -> list[str]:
-    return [node.text or "" for node in root.iter(f"{SVG}text")]
+    """Karttaki yazılar; dil adı ile yüzdesi tek yazıdır: Python 75%."""
+    return ["".join(node.itertext()) for node in root.iter(f"{SVG}text")]
 
 
 # ---------------------------------------------------------------- seriler
 
 
-def test_streaks_of_empty_history() -> None:
-    assert cards.streaks([]) == (EMPTY, EMPTY)
+@pytest.mark.parametrize(
+    ("counts", "expected"),
+    [
+        ([], 0),
+        ([0, 0, 0], 0),
+        ([0, 1, 2, 3], 3),
+        # Gün bitmedi: bugün katkı yoksa seri dünden geriye sayılır
+        ([1, 1, 0], 2),
+        ([1, 0, 0], 0),
+        ([1, 1, 0, 1], 1),
+    ],
+    ids=["empty", "no-contributions", "includes-today", "empty-today", "empty-yesterday", "after-a-gap"],
+)
+def test_current_streak(counts: list[int], expected: int) -> None:
+    assert cards.current_streak(days_from(day(1), counts)) == expected
 
 
-def test_streaks_without_contributions() -> None:
-    assert cards.streaks(days_from(day(1), [0, 0, 0])) == (EMPTY, EMPTY)
-
-
-def test_current_streak_includes_today() -> None:
-    current, _ = cards.streaks(days_from(day(1), [0, 1, 2, 3]))
-    assert current == (3, day(2), day(4))
-
-
-def test_current_streak_survives_an_empty_today() -> None:
-    # Gün bitmedi: bugün katkı yoksa seri dünden geriye sayılır
-    current, _ = cards.streaks(days_from(day(1), [1, 1, 0]))
-    assert current == (2, day(1), day(2))
-
-
-def test_current_streak_ends_after_an_empty_yesterday() -> None:
-    current, _ = cards.streaks(days_from(day(1), [1, 0, 0]))
-    assert current == EMPTY
-
-
-def test_longest_streak_picks_the_longest_run() -> None:
-    _, longest = cards.streaks(days_from(day(1), [1, 0, 1, 1, 1, 0, 1, 1]))
-    assert longest == (3, day(3), day(5))
-
-
-def test_longest_streak_keeps_the_first_of_equal_runs() -> None:
-    _, longest = cards.streaks(days_from(day(1), [1, 1, 0, 1, 1]))
-    assert longest == (2, day(1), day(2))
+def test_last_year_counts_exactly_365_days() -> None:
+    assert cards.last_year(days_from(dt.date(2025, 1, 1), [100] + [1] * 365)) == 365
+    assert cards.last_year([]) == 0
 
 
 # ---------------------------------------------------------------- tarih ve biçimlendirme
@@ -87,54 +81,78 @@ def test_today_in_uses_the_time_zone() -> None:
     assert cards.today_in("Pacific/Kiritimati") > cards.today_in("Pacific/Pago_Pago")
 
 
-def test_fmt_range_without_dates() -> None:
-    assert cards.fmt_range(None, day(1)) == "—"
-    assert cards.fmt_range(day(1), None) == "—"
+# ---------------------------------------------------------------- etkinlik kartı
 
 
-def test_fmt_range_of_a_single_day() -> None:
-    assert cards.fmt_range(day(1), day(1)) == "Dec 1, 2026"
+def test_activity_card_shows_tiles_and_shares() -> None:
+    card = cards.activity_card(THEME, [("12", "day streak")], [("Python", 3_000), ("Jupyter Notebook", 1_000)], 4_000)
+    assert texts(parse(card)) == ["12", "day streak", "Python 75%", "Jupyter 25%"]
 
 
-def test_fmt_range_in_the_same_year() -> None:
-    assert cards.fmt_range(dt.date(2026, 3, 9), day(1)) == "Mar 9 – Dec 1, 2026"
+def test_activity_card_draws_the_bar_in_proportion() -> None:
+    root = parse(cards.activity_card(THEME, [], [("Python", 3_000), ("Bilinmeyen", 500)], 4_000))
+    bar = root.find(f"{SVG}g")
+    assert bar is not None
+    # Zemin, Python ve rengi tanımlı olmayan dil; gösterilmeyen 500 baytın payı zeminde boş kalır
+    assert [(r.get("x"), r.get("width"), r.get("fill")) for r in bar] == [
+        (None, "1000", THEME["track"]),
+        ("0.0", "750.0", cards.LANG_COLOR["Python"]),
+        ("750.0", "125.0", THEME["muted"]),
+    ]
 
 
-def test_fmt_range_across_years() -> None:
-    assert cards.fmt_range(dt.date(2025, 12, 30), dt.date(2026, 1, 2)) == "Dec 30, 2025 – Jan 2, 2026"
+def test_activity_card_drops_language_names_that_do_not_fit() -> None:
+    langs = [(f"Uzun Adlı Dil {i}", 1) for i in range(7)]
+    card = cards.activity_card(THEME, [], langs, 7)
+    assert texts(parse(card)) == [f"Uzun Adlı Dil {i} 14%" for i in range(4)]
 
 
-@pytest.mark.parametrize(
-    ("size", "text"),
-    [(0, "0 kB"), (999_499, "999 kB"), (1_000_000, "1.00 MB"), (12_345_678, "12.35 MB")],
-)
-def test_fmt_bytes(size: int, text: str) -> None:
-    assert cards.fmt_bytes(size) == text
+def test_activity_card_without_languages() -> None:
+    # Hiç dil yoksa çubuk boş ama kart geçerli bir SVG olur
+    assert texts(parse(cards.activity_card(THEME, [("0", "day streak")], [], 1))) == ["0", "day streak"]
 
 
-# ---------------------------------------------------------------- kartlar
+def test_activity_card_escapes_language_names() -> None:
+    # Dil adı SVG'ye kaçışlanarak yazılır: etiket olarak çalışmaz, metin olarak kalır
+    assert texts(parse(cards.activity_card(THEME, [], [("<b>&x", 1)], 1))) == ["<b>&x 100%"]
 
 
-def test_stats_card_escapes_the_user_name() -> None:
-    # Kullanıcı adı SVG'ye kaçışlanarak yazılır: etiket olarak çalışmaz, metin olarak kalır
-    root = parse(cards.stats_card(THEME, "<b>&x", [("12", "Repos")]))
-    assert "<b>&x" in texts(root)
-    assert root.get("aria-label") == "<b>&x GitHub statistics"
+# ---------------------------------------------------------------- temalar
 
 
-def test_languages_card_shows_each_share() -> None:
-    root = parse(cards.languages_card(THEME, [("Python", 3_000), ("C#", 1_000)], 4_000))
-    assert {"Python", "C#", "75.0%", "25.0%"} <= set(texts(root))
+@pytest.mark.parametrize("name", cards.theme_names())
+def test_theme_package_is_complete(name: str) -> None:
+    theme = cards.load_theme(name)
+    assert set(theme) == {"dark", "light"}
+    for mode, colors in theme.items():
+        assert set(colors) == {"number", "ink", "muted", "track"}
+        assert all(re.fullmatch(r"#[0-9a-f]{6}", color) for color in colors.values())
+        assert parse((ROOT / "themes" / name / f"banner-{mode}.svg").read_text(encoding="utf-8")).tag == f"{SVG}svg"
 
 
-def test_languages_card_without_languages() -> None:
-    # Hiç dil yoksa kart boş ama geçerli bir SVG olur
-    assert texts(parse(cards.languages_card(THEME, [], 1))) == ["Most used languages"]
+@pytest.mark.parametrize("name", ["", "yok", "../themes/sade", "sade/../sade"])
+def test_unknown_theme_stops_the_run(name: str) -> None:
+    with pytest.raises(SystemExit, match="Bilinmeyen tema"):
+        cards.load_theme(name)
 
 
-def test_streak_card_without_contributions() -> None:
-    shown = texts(parse(cards.streak_card(THEME, 0, None, day(1), EMPTY, EMPTY)))
-    assert shown.count("—") == 3
+def test_workflow_menu_lists_every_theme() -> None:
+    # Yeni tema klasörü eklenip Actions menüsüne yazılmazsa tema seçilemez
+    workflow = (ROOT / ".github/workflows/cards.yml").read_text(encoding="utf-8")
+    block = re.search(r"options:\n((?: +- .+\n)+)", workflow)
+    assert block is not None
+    options = re.findall(r"- (.+)", block[1])
+    assert options[0] == "aynı kalsın"
+    assert sorted(options[1:]) == cards.theme_names()
+
+
+def test_workflow_publishes_and_reads_the_same_files() -> None:
+    # Ad bir yerde değişirse saatlik çalışma son seçilen temayı bulamaz ve sessizce sade'ye döner
+    workflow = (ROOT / ".github/workflows/cards.yml").read_text(encoding="utf-8")
+    assert "git show FETCH_HEAD:theme.txt " in workflow
+    added = re.search(r"git add ((?:.+\\\n)*.+)", workflow)
+    assert added is not None
+    assert set(added[1].replace("\\", "").split()) == PUBLISHED
 
 
 # ---------------------------------------------------------------- GitHub istekleri
@@ -206,7 +224,7 @@ LANGUAGES = {
     "Swift": 3_000,
     "Dart": 2_000,
     "Rust": 1_000,
-    # Ders metni: en büyüğü olsa da dil kartına sayılmaz
+    # Ders metni: en büyüğü olsa da dil dağılımına sayılmaz
     "MDX": 50_000,
 }
 
@@ -221,10 +239,10 @@ def fake_github(today: dt.date) -> Callable[..., Any]:
         today + dt.timedelta(days=1): 5,
     }
     repos = [
-        {"name": "app", "fork": False, "stargazers_count": 2, "languages_url": "https://api.github.com/repos/test/app/languages"},
-        # Profil reposu dil kartına sayılmaz, fork ise hiç sayılmaz; dil adresleri istenirse test düşer
-        {"name": "MrcDprm", "fork": False, "stargazers_count": 1, "languages_url": "https://api.github.com/x/profile"},
-        {"name": "copy", "fork": True, "stargazers_count": 9, "languages_url": "https://api.github.com/x/fork"},
+        {"name": "app", "fork": False, "languages_url": "https://api.github.com/repos/test/app/languages"},
+        # Profil reposu dil dağılımına sayılmaz, fork ise hiç sayılmaz; dil adresleri istenirse test düşer
+        {"name": "MrcDprm", "fork": False, "languages_url": "https://api.github.com/x/profile"},
+        {"name": "copy", "fork": True, "languages_url": "https://api.github.com/x/fork"},
     ]
 
     def request(url: str, token: str, body: dict[str, Any] | None = None) -> Any:
@@ -236,8 +254,6 @@ def fake_github(today: dt.date) -> Callable[..., Any]:
             year = int(body["variables"]["from"][:4])
             days = [{"date": d.isoformat(), "contributionCount": c} for d, c in calendar.items() if d.year == year]
             collection = {
-                "totalCommitContributions": 4,
-                "totalIssueContributions": 0,
                 "totalPullRequestContributions": 1,
                 "contributionCalendar": {"weeks": [{"contributionDays": days}]},
             }
@@ -247,63 +263,47 @@ def fake_github(today: dt.date) -> Callable[..., Any]:
         if url == "https://api.github.com/repos/test/app/languages":
             return LANGUAGES
         if url == "https://api.github.com/users/test":
-            return {"public_repos": 3, "followers": 7}
+            return {"public_repos": 3}
         raise AssertionError(f"beklenmeyen istek: {url}")
 
     return request
 
 
-def run_main(monkeypatch: pytest.MonkeyPatch, out: Path) -> None:
-    monkeypatch.setattr(sys, "argv", ["cards.py", "--user", "test", "--out", str(out)])
+def run_main(monkeypatch: pytest.MonkeyPatch, out: Path, theme: str = "sade") -> None:
+    monkeypatch.setattr(sys, "argv", ["cards.py", "--user", "test", "--theme", theme, "--out", str(out)])
     cards.main()
 
 
 @pytest.mark.parametrize(
-    ("today", "this_year"),
+    "today",
     [
-        (dt.date(2026, 6, 15), "5"),
+        dt.date(2026, 6, 15),
         # Yılın son günü: yarın bir sonraki yıla düşüyor
-        (dt.date(2026, 12, 31), "5"),
-        # Yılın ilk günü: seri önceki yıldan geliyor, bu yılın katkısı yok
-        (dt.date(2027, 1, 1), "0"),
+        dt.date(2026, 12, 31),
+        # Yılın ilk günü: seri ve toplam önceki yıldan geliyor, sıfırlanmamalı
+        dt.date(2027, 1, 1),
     ],
     ids=["mid-year", "last-day-of-year", "first-day-of-year"],
 )
-def test_main_writes_the_six_cards(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, today: dt.date, this_year: str
-) -> None:
+def test_main_writes_the_card_and_the_theme(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, today: dt.date) -> None:
     monkeypatch.setattr(cards, "today_in", lambda _tz: today)
     monkeypatch.setattr(cards, "request", fake_github(today))
     monkeypatch.setenv("GITHUB_TOKEN", "test-token")
-    run_main(monkeypatch, tmp_path)
+    run_main(monkeypatch, tmp_path, "bogaz")
 
-    # cards.yml bu altı dosyayı adıyla yayınlar
-    expected = {f"card-{kind}-{theme}.svg" for kind in ("streak", "stats", "languages") for theme in ("dark", "light")}
-    assert {path.name for path in tmp_path.iterdir()} == expected
+    assert {path.name for path in tmp_path.iterdir()} == PUBLISHED
+    assert (tmp_path / "theme.txt").read_text(encoding="utf-8").strip() == "bogaz"
+    for mode in ("dark", "light"):
+        banner = (tmp_path / f"banner-{mode}.svg").read_bytes()
+        assert banner == (ROOT / "themes/bogaz" / f"banner-{mode}.svg").read_bytes()
 
-    def card(name: str) -> list[str]:
-        return texts(parse((tmp_path / name).read_text(encoding="utf-8")))
-
-    # Toplam, mevcut seri ve en uzun seri: yarınki 5 katkı sayılmaz, bugün boş olduğu için seri dünden sayılır
-    streak = card("card-streak-dark.svg")
-    assert (streak[0], streak[3], streak[6]) == ("5", "2", "2")
-
-    # Hesap iki takvim yılını kapsıyor: commit ve PR sayıları iki yılın toplamı
-    stats = card("card-stats-light.svg")
-    assert dict(zip(stats[3::2], stats[2::2], strict=True)) == {
-        "Total contributions": "5",
-        f"{today.year} contributions": this_year,
-        "Commits": "8",
-        "Pull requests": "2",
-        "Issues": "0",
-        "Public repos": "3",
-        "Stars earned": "3",
-        "Followers": "7",
-    }
-
-    # Diller büyükten küçüğe sıralanır ve ilk sekizi gösterilir: Rust dokuzuncu kalır
-    languages = card("card-languages-dark.svg")
-    assert languages[1::3] == ["Python", "TypeScript", "Go", "Java", "C#", "Kotlin", "Swift", "Dart"]
+    # Yarınki 5 katkı sayılmaz; bugün boş olduğu için seri dünden sayılır. Hesap iki takvim yılını
+    # kapsıyor, PR sayısı iki yılın toplamı. Diller büyükten küçüğe ilk yedisi: Dart ve Rust dışarıda.
+    card = (tmp_path / "card-activity-dark.svg").read_text(encoding="utf-8")
+    assert texts(parse(card)) == [
+        "5", "contributions in the last year", "2", "day streak", "2", "pull requests", "3", "public repositories",
+        "Python 20%", "TypeScript 18%", "Go 16%", "Java 13%", "C# 11%", "Kotlin 9%", "Swift 7%",
+    ]
 
 
 def test_main_requires_a_token(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
