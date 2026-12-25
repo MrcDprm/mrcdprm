@@ -1,10 +1,3 @@
-<div align="right">
-
-<!-- Rozetler: https://github.com/Ozkan-Gunduz/rozet, renkler URL'deki c ve t parametrelerinde -->
-<a href="README.tr.md"><img src="https://rozet.dev/b/ENGLISH/T%C3%9CRK%C3%87E?c=f5c77e,131a25&t=131a25,f5c77e&primaryTextTransform=none&secondaryTextTransform=none" height="24" alt="Türkçe oku"></a>
-
-</div>
-
 <div align="center">
 
 <!-- Banner: scripts/banner/generate.py üretir (yerelde bir kez). Fotoğraf: assets/source/portrait.png -->
@@ -25,10 +18,10 @@
 
 <br>
 
-<a href="https://www.linkedin.com/in/miracdeprem"><img src="https://rozet.dev/b/in/LinkedIn?c=f5c77e,131a25&t=131a25,f5c77e&primaryTextTransform=none&primaryFontSize=16&primaryFontWeight=900&primaryLetterSpacing=0&lang=en" height="28" alt="LinkedIn"></a>&nbsp;
-<a href="https://www.miracdeprem.com"><img src="https://rozet.dev/b/_/miracdeprem.com?c=f5c77e,131a25&t=131a25,f5c77e&i=googlechrome&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="Website"></a>&nbsp;
-<a href="mailto:mrcdprmm@hotmail.com"><img src="https://rozet.dev/b/_/Email?c=f5c77e,131a25&t=131a25,f5c77e&i=maildotru&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="Email"></a>&nbsp;
-<a href="https://www.miracdeprem.com/api/cv/view?lang=en"><img src="https://rozet.dev/b/_/CV?c=f5c77e,131a25&t=131a25,f5c77e&i=readdotcv&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="CV"></a>
+<a href="https://www.linkedin.com/in/miracdeprem"><img src="https://img.shields.io/badge/LinkedIn-131a25?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBmaWxsPSIjZjVjNzdlIj48cGF0aCBkPSJNMjAuNDQ3IDIwLjQ1MmgtMy41NTR2LTUuNTY5YzAtMS4zMjgtLjAyNy0zLjAzNy0xLjg1Mi0zLjAzNy0xLjg1MyAwLTIuMTM2IDEuNDQ1LTIuMTM2IDIuOTM5djUuNjY3SDkuMzUxVjloMy40MTR2MS41NjFoLjA0NmMuNDc3LS45IDEuNjM3LTEuODUgMy4zNy0xLjg1IDMuNjAxIDAgNC4yNjcgMi4zNyA0LjI2NyA1LjQ1NXY2LjI4NnpNNS4zMzcgNy40MzNjLTEuMTQ0IDAtMi4wNjMtLjkyNi0yLjA2My0yLjA2NSAwLTEuMTM4LjkyLTIuMDYzIDIuMDYzLTIuMDYzIDEuMTQgMCAyLjA2NC45MjUgMi4wNjQgMi4wNjMgMCAxLjEzOS0uOTI1IDIuMDY1LTIuMDY0IDIuMDY1em0xLjc4MiAxMy4wMTlIMy41NTVWOWgzLjU2NHYxMS40NTJ6TTIyLjIyNSAwSDEuNzcxQy43OTIgMCAwIC43NzQgMCAxLjcyOXYyMC41NDJDMCAyMy4yMjcuNzkyIDI0IDEuNzcxIDI0aDIwLjQ1MUMyMy4yIDI0IDI0IDIzLjIyNyAyNCAyMi4yNzFWMS43MjlDMjQgLjc3NCAyMy4yIDAgMjIuMjIyIDBoLjAwM3oiLz48L3N2Zz4=" alt="LinkedIn"></a>&nbsp;
+<a href="https://www.miracdeprem.com"><img src="https://img.shields.io/badge/miracdeprem.com-131a25?style=for-the-badge&logo=googlechrome&logoColor=f5c77e" alt="Website"></a>&nbsp;
+<a href="mailto:mrcdprmm@hotmail.com"><img src="https://img.shields.io/badge/Email-131a25?style=for-the-badge&logo=maildotru&logoColor=f5c77e" alt="Email"></a>&nbsp;
+<a href="https://www.miracdeprem.com/api/cv/view?lang=en"><img src="https://img.shields.io/badge/CV-131a25?style=for-the-badge&logo=readdotcv&logoColor=f5c77e" alt="CV"></a>
 
 <br>
 
@@ -128,7 +121,7 @@ An iPhone game that motivates you to walk and run: a pixel character grows with 
 
 **🧠 Neuron 101** &nbsp;<sub>learning site · live</sub>
 <br>
-Teaches AI and machine learning from the ground up with step-by-step animations: 153 topics in 15 units, from vectors and derivatives to AI agents, in Turkish and English. Hands-on scenes recompute each step from your own input, and every topic comes with code and a Colab notebook.
+Teaches AI and machine learning from the ground up with step-by-step animations: 130 topics in 13 units, from vectors and derivatives to GANs, in Turkish and English. Hands-on scenes recompute each step from your own input, and every topic comes with code and a Colab notebook.
 <br>
 `Astro` `React` `TypeScript`
 <br>
@@ -191,11 +184,6 @@ Password manager with one encrypted vault file: Argon2id key derivation, XChaCha
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mrcdprm/mrcdprm/output/pacman-contribution-graph.svg">
   <img alt="Pac-Man game on the GitHub contribution graph" src="https://raw.githubusercontent.com/mrcdprm/mrcdprm/output/pacman-contribution-graph.svg">
 </picture>
-
-<br><br>
-
-<img src="https://rozet.dev/b/works_on/my_machine?c=f5c77e,131a25&t=131a25,f5c77e&lang=en" height="28" alt="Works on my machine">&nbsp;
-<img src="https://rozet.dev/b/compiled/with_tea?c=f5c77e,131a25&t=131a25,f5c77e&lang=en" height="28" alt="Compiled with tea">
 
 <br><br>
 
