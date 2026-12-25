@@ -1,9 +1,10 @@
-<!-- Rozet: https://github.com/Ozkan-Gunduz/rozet -->
-<img align="left" src="https://rozet.dev/badges/ataturkun-izindeyiz.svg" height="28" alt="Atatürk'ün izindeyiz">
+<div align="right">
 
-<div align="right"><a href="README.md">English</a> | Türkçe</div>
+<!-- Amber olan, açık sayfanın dili -->
+<a href="README.md"><img src="https://img.shields.io/badge/English-131a25?style=for-the-badge" height="24" alt="English"></a>&nbsp;
+<img src="https://img.shields.io/badge/T%C3%BCrk%C3%A7e-f5c77e?style=for-the-badge" height="24" alt="Türkçe">
 
-<br clear="both">
+</div>
 
 <div align="center">
 
@@ -195,5 +196,10 @@ Tek bir şifreli kasa dosyası kullanan parola yöneticisi: Argon2id ile anahtar
 <br><br>
 
 <sub>miracdeprem.com · İstanbul</sub>
+
+<br>
+
+<!-- Rozet: https://github.com/Ozkan-Gunduz/rozet -->
+<img src="https://rozet.dev/badges/ataturkun-izindeyiz.svg" height="28" alt="Atatürk'ün izindeyiz">
 
 </div>
