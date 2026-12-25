@@ -4,17 +4,17 @@
 [tool.ruff]
 target-version = "py312"
 # Testler scripts/ altındaki betikleri modül olarak içe aktarır
-src = [".", "scripts", "scripts/banner"]
+src = [".", "scripts"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 files = ["scripts", "tests"]
-mypy_path = "scripts:scripts/banner"
+mypy_path = "scripts"
 
-# SciPy tip bilgisi taşımıyor, fontTools ise CI'a kurulmuyor; banner betiklerindeki çağrıları tipsiz kalır
+# SciPy tip bilgisi taşımıyor; banner betiğindeki iki SciPy çağrısı tipsiz kalır
 [[tool.mypy.overrides]]
-module = ["scipy.*", "fontTools.*"]
+module = ["scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
