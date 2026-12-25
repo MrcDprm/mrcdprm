@@ -1,0 +1,14 @@
+{
+  "dark": {
+    "number": "#f0f4fa",
+    "ink": "#f0f4fa",
+    "muted": "#a6b1c2",
+    "track": "#2a313c"
+  },
+  "light": {
+    "number": "#0f1728",
+    "ink": "#0f1728",
+    "muted": "#4b5872",
+    "track": "#e3e7ee"
+  }
+}
