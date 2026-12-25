@@ -1,204 +1,142 @@
 <div align="right">
 
-<!-- Rozetler: https://github.com/Ozkan-Gunduz/rozet, renkler URL'deki c ve t parametrelerinde -->
-<a href="README.tr.md"><img src="https://rozet.dev/b/ENGLISH/T%C3%9CRK%C3%87E?c=f5c77e,131a25&t=131a25,f5c77e&primaryTextTransform=none&secondaryTextTransform=none" height="24" alt="Türkçe oku"></a>
+<!-- Rozetler: https://github.com/Ozkan-Gunduz/rozet, renkler URL'deki c parametresinde -->
+<a href="README.tr.md"><img src="https://rozet.dev/b/ENGLISH/T%C3%9CRK%C3%87E?c=1F2937,E30A17&primaryTextTransform=none&secondaryTextTransform=none" height="24" alt="Türkçe oku"></a>
 
 </div>
 
-<div align="center">
-
-<!-- Banner: scripts/banner/generate.py üretir (yerelde bir kez). Fotoğraf: assets/source/portrait.png -->
+<!-- Banner seçili tema paketinden gelir (themes/). Tema değiştirmek için: Actions > Refresh Theme and Cards > Run workflow -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img src="assets/banner-dark.svg" width="100%" alt="Miraç Deprem, Full-stack Software Developer: animated terminal profile with a dot-drawn portrait">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/banner-light.svg">
+  <img src="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/banner-dark.svg" width="100%" alt="Miraç Deprem, full-stack software developer">
 </picture>
 
-<br>
+I'm a computer engineering graduate in Istanbul. I take web, iPhone and desktop apps from the first sketch to release, and I keep most of the code open. Right now I'm running **[Odd Lives](https://apps.apple.com/gb/app/odd-lives/id6832018641)**, a walking game that is live on the App Store in 31 countries.
 
-<a href="https://www.miracdeprem.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=F5C77E&center=true&vCenter=true&width=820&lines=Full-stack+Software+Developer;Web%2C+desktop+and+mobile+apps%2C+live+or+downloadable;Computer+Engineering%2C+Class+of+2026+%C2%B7+Istanbul">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=A64D0A&center=true&vCenter=true&width=820&lines=Full-stack+Software+Developer;Web%2C+desktop+and+mobile+apps%2C+live+or+downloadable;Computer+Engineering%2C+Class+of+2026+%C2%B7+Istanbul" alt="Full-stack Software Developer">
-  </picture>
-</a>
+<a href="https://www.linkedin.com/in/miracdeprem"><img src="https://rozet.dev/b/in/LinkedIn?c=0A66C2,084E96&primaryTextTransform=none&primaryFontSize=16&primaryFontWeight=900&primaryLetterSpacing=0&lang=en" height="28" alt="LinkedIn"></a>&nbsp;
+<a href="https://www.miracdeprem.com"><img src="https://rozet.dev/b/_/miracdeprem.com?c=0F9D8A,0B7768&i=googlechrome&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="Website"></a>&nbsp;
+<a href="mailto:mrcdprmm@hotmail.com"><img src="https://rozet.dev/b/_/Email?c=E8492E,B93420&i=maildotru&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="Email"></a>&nbsp;
+<a href="https://www.miracdeprem.com/api/cv/view?lang=en"><img src="https://rozet.dev/b/_/CV?c=7A3FF2,5B27C4&i=readdotcv&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="CV"></a>
 
-<br>
+### Featured work
 
-<a href="https://www.linkedin.com/in/miracdeprem"><img src="https://rozet.dev/b/in/LinkedIn?c=f5c77e,131a25&t=131a25,f5c77e&primaryTextTransform=none&primaryFontSize=16&primaryFontWeight=900&primaryLetterSpacing=0&lang=en" height="28" alt="LinkedIn"></a>&nbsp;
-<a href="https://www.miracdeprem.com"><img src="https://rozet.dev/b/_/miracdeprem.com?c=f5c77e,131a25&t=131a25,f5c77e&i=googlechrome&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="Website"></a>&nbsp;
-<a href="mailto:mrcdprmm@hotmail.com"><img src="https://rozet.dev/b/_/Email?c=f5c77e,131a25&t=131a25,f5c77e&i=maildotru&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="Email"></a>&nbsp;
-<a href="https://www.miracdeprem.com/api/cv/view?lang=en"><img src="https://rozet.dev/b/_/CV?c=f5c77e,131a25&t=131a25,f5c77e&i=readdotcv&primaryFontSize=1&primaryLetterSpacing=0&lang=en" height="28" alt="CV"></a>
-
-<br>
-
-<img src="https://komarev.com/ghpvc/?username=mrcdprm&color=f5c77e&style=flat&label=profile+views" alt="Profile views">
-
-</div>
-
-<br>
-
-<div align="center">
-
-### 01 · Stack
-
-<img src="https://skillicons.dev/icons?i=cs,dotnet,go,ts,js,py,cpp,java,react,nextjs,astro,nodejs,express,fastapi,flutter,qt,postgres,redis,sqlite,docker,git,githubactions,linux,vercel&perline=12" alt="C#, .NET, Go, TypeScript, JavaScript, Python, C++, Java, React, Next.js, Astro, Node.js, Express, FastAPI, Flutter, Qt, PostgreSQL, Redis, SQLite, Docker, Git, GitHub Actions, Linux, Vercel">
-
-</div>
-
-<br>
-
-### 02 · Selected Projects
-
-<table width="100%">
+<table>
 <tr>
 <td width="50%" valign="top">
 
-**🔐 Cipher** &nbsp;<sub>graduation project · published</sub>
-<br>
-End-to-end encrypted P2P messaging. A Go networking and crypto core connects over WebRTC, falls back to UDP and then to an encrypted relay, and is bridged to Flutter with Gomobile.
-<br>
-`Go` `Flutter` `WebRTC`
-<br>
-→ [project page](https://www.miracdeprem.com/projects/cipher-bitirme-projesi) · [paper](https://doi.org/10.35444/IJANA.2026.18210)
+<a href="https://www.miracdeprem.com/en/projects/odd-lives"><img src="assets/projects/odd-lives.jpg" alt="Odd Lives"></a>
+
+**[Odd Lives](https://www.miracdeprem.com/en/projects/odd-lives)** <sub>iPhone game</sub><br>
+A pixel character grows with your real steps and races other players every evening. Steps are the only fuel: no energy system, no paid power.<br>
+[App Store](https://apps.apple.com/gb/app/odd-lives/id6832018641)
 
 </td>
 <td width="50%" valign="top">
 
-**🐑 Sheep & Wolf** &nbsp;<sub>iPhone · App Store</sub>
-<br>
-Calm sheep and wolf logic puzzle for iPhone: 300 offline Takuzu levels with exactly one solution each, endless free play on 6×6 and 8×8 boards, a daily puzzle generated on the phone from the date, Game Center leaderboards and hints that explain the next step. No account, no ads.
-<br>
-`React Native` `Expo` `TypeScript`
-<br>
-→ [repo](https://github.com/MrcDprm/wolf-sheep-binaire) · [App Store](https://apps.apple.com/app/koyun-kurt-sheep-wolf/id6829908940)
+<a href="https://github.com/MrcDprm/tamirhane-repair-tracker"><img src="assets/projects/tamirhane.jpg" alt="Tamirhane"></a>
+
+**[Tamirhane](https://github.com/MrcDprm/tamirhane-repair-tracker)** <sub>Web app, C# and PostgreSQL</sub><br>
+Repair shop software with work orders, stock, payments and quotes the customer approves from a link. An MCP server lets AI assistants look up orders.<br>
+[Live demo](https://tamirhane.miracdeprem.com)
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-**🔧 Tamirhane** &nbsp;<sub>web · live</sub>
-<br>
-Repair shop software: device check-in with a printable receipt, work orders, quotes the customer approves from a tracking link, parts stock and payments. Multi-tenant, with an MCP server that lets an AI assistant such as Claude look up work orders and stock.
-<br>
-`C#` `ASP.NET Core` `PostgreSQL`
-<br>
-→ [repo](https://github.com/MrcDprm/tamirhane-repair-tracker) · [live demo](https://tamirhane.miracdeprem.com)
+<a href="https://www.miracdeprem.com/en/projects/cipher-bitirme-projesi"><img src="assets/projects/cipher.jpg" alt="Cipher"></a>
+
+**[Cipher](https://www.miracdeprem.com/en/projects/cipher-bitirme-projesi)** <sub>Mobile app, Go and Flutter</sub><br>
+End-to-end encrypted peer-to-peer messaging over WebRTC with an encrypted relay as fallback. Our graduation project, published in IJANA.<br>
+[Paper](https://doi.org/10.35444/IJANA.2026.18210)
 
 </td>
 <td width="50%" valign="top">
 
-**🏷️ LLM Issue Triage** &nbsp;<sub>GitHub Action · Marketplace</sub>
-<br>
-Triages new GitHub issues with an LLM: labels each one by type and priority with the repository's own labels, finds duplicates by embedding similarity and asks for missing bug details, all in one comment. Runs on a free Gemini key or any OpenAI-compatible API.
-<br>
-`TypeScript` `GitHub Actions` `Gemini API`
-<br>
-→ [repo](https://github.com/MrcDprm/issue-triage-action) · [Marketplace](https://github.com/marketplace/actions/llm-issue-triage)
+<a href="https://github.com/MrcDprm/wolf-sheep-binaire"><img src="assets/projects/sheep-wolf.jpg" alt="Sheep & Wolf"></a>
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**🕵️ KVKK Document Assistant** &nbsp;<sub>AI · live</sub>
-<br>
-Ask an AI model about documents full of Turkish personal data without sending that data to it. Names, ID numbers, IBANs and more are masked by rules plus a Turkish BERT model I trained; long documents go through RAG, and the real values are restored only on the server.
-<br>
-`Python` `FastAPI` `ONNX`
-<br>
-→ [repo](https://github.com/MrcDprm/kvkk-document-assistant) · [live demo](https://kvkk.miracdeprem.com)
-
-</td>
-<td width="50%" valign="top">
-
-**🏃 Odd Lives** &nbsp;<sub>iPhone · App Store</sub>
-<br>
-An iPhone game that motivates you to walk and run: a pixel character grows with your real steps and races players near its level every evening, from a 60-meter sprint to the marathon. Steps are the only fuel, with no energy system and no paid power, and races are simulated with a physiology model. Live in 31 countries in Turkish, English and Italian.
-<br>
-`React Native` `Fastify` `PostgreSQL`
-<br>
-→ [project page](https://www.miracdeprem.com/projects/odd-lives) · [App Store](https://apps.apple.com/gb/app/odd-lives/id6832018641)
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**🧠 Neuron 101** &nbsp;<sub>learning site · live</sub>
-<br>
-Teaches AI and machine learning from the ground up with step-by-step animations: 153 topics in 15 units, from vectors and derivatives to AI agents, in Turkish and English. Hands-on scenes recompute each step from your own input, and every topic comes with code and a Colab notebook.
-<br>
-`Astro` `React` `TypeScript`
-<br>
-→ [repo](https://github.com/MrcDprm/neuron101) · [live site](https://neuron101.miracdeprem.com)
-
-</td>
-<td width="50%" valign="top">
-
-**🗝️ Password Vault** &nbsp;<sub>desktop · downloadable</sub>
-<br>
-Password manager with one encrypted vault file: Argon2id key derivation, XChaCha20-Poly1305, atomic saves and wiped key memory. Password health, k-anonymity breach check, 2FA codes and browser CSV import.
-<br>
-`C++` `Qt` `libsodium`
-<br>
-→ [repo](https://github.com/MrcDprm/security-app) · [download](https://github.com/MrcDprm/security-app/releases/latest)
+**[Sheep & Wolf](https://github.com/MrcDprm/wolf-sheep-binaire)** <sub>iPhone game</sub><br>
+A calm logic puzzle with 300 offline levels, a daily puzzle generated on the phone and hints that explain the next step. No account, no ads.<br>
+[App Store](https://apps.apple.com/app/koyun-kurt-sheep-wolf/id6829908940)
 
 </td>
 </tr>
 </table>
 
-<div align="center"><sub>All projects, with problem → solution → outcome write-ups: <a href="https://www.miracdeprem.com/projects">miracdeprem.com/projects</a></sub></div>
+### More projects
+
+<table width="100%">
+<tr>
+<td width="64"><img src="assets/icons/neuron101.svg" width="40" height="40" alt=""></td>
+<td>
+
+**[Neuron 101](https://github.com/MrcDprm/neuron101)**<br>
+AI and machine learning taught with 153 step-by-step animated topics, from vectors to agents. Astro and React. [Live site](https://neuron101.miracdeprem.com)
+
+</td>
+</tr>
+<tr>
+<td width="64"><img src="assets/icons/kvkk.svg" width="40" height="40" alt=""></td>
+<td>
+
+**[KVKK Document Assistant](https://github.com/MrcDprm/kvkk-document-assistant)**<br>
+Ask an AI model about Turkish documents while personal data stays masked, using a BERT model I trained. Python and FastAPI. [Live demo](https://kvkk.miracdeprem.com)
+
+</td>
+</tr>
+<tr>
+<td width="64"><img src="assets/icons/issue-triage.svg" width="40" height="40" alt=""></td>
+<td>
+
+**[LLM Issue Triage](https://github.com/MrcDprm/issue-triage-action)**<br>
+A GitHub Action that labels new issues, finds duplicates and asks for missing details. TypeScript. [Marketplace](https://github.com/marketplace/actions/llm-issue-triage)
+
+</td>
+</tr>
+<tr>
+<td width="64"><img src="assets/icons/password-vault.png" width="40" height="40" alt=""></td>
+<td>
+
+**[Password Vault](https://github.com/MrcDprm/security-app)**<br>
+A desktop password manager with one encrypted file, breach check and 2FA codes. C++ and Qt. [Download](https://github.com/MrcDprm/security-app/releases/latest)
+
+</td>
+</tr>
+</table>
+
+[All projects on miracdeprem.com](https://www.miracdeprem.com/en/projects)
+
+### Tools I work with
+
+| Web and backend | Mobile and desktop | Data, AI and delivery |
+|---|---|---|
+| <img src="https://skillicons.dev/icons?i=cs,dotnet,ts,react,nextjs,nodejs,go&perline=8" height="36" alt="C#, .NET, TypeScript, React, Next.js, Node.js, Go"> | <img src="https://skillicons.dev/icons?i=react,flutter,cpp,qt,java&perline=8" height="36" alt="React, Flutter, C++, Qt, Java"> | <img src="https://skillicons.dev/icons?i=py,fastapi,postgres,redis,docker,githubactions&perline=8" height="36" alt="Python, FastAPI, PostgreSQL, Redis, Docker, GitHub Actions"> |
+
+### Publication
+
+**M. Deprem**, E. A. Koca, A. A. Süzen. [Cipher: An End-to-End Encrypted Peer-to-Peer Instant Mobile Messaging System](https://doi.org/10.35444/IJANA.2026.18210). *International Journal of Advanced Networking and Applications*, Vol. 18, Issue 2, pp. 7461-7466, 2026.
+
+### On GitHub
+
+<!-- Kart: scripts/cards.py üretir, .github/workflows/cards.yml her saat "cards" dalına yazar -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-activity-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-activity-light.svg">
+  <img src="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-activity-dark.svg" width="100%" alt="GitHub activity: contributions, day streak, pull requests, repositories and languages">
+</picture>
 
 <br>
-
-### 03 · Publication
-
-> **Cipher: An End-to-End Encrypted Peer-to-Peer Instant Mobile Messaging System**<br>
-> **M. Deprem**, E. A. Koca, A. A. Süzen · *International Journal of Advanced Networking and Applications (IJANA)*, Vol. 18, Issue 2, pp. 7461–7466, 2026<br>
-> [doi.org/10.35444/IJANA.2026.18210](https://doi.org/10.35444/IJANA.2026.18210)
-
-<br>
-
-<div align="center">
-
-### 04 · Stats
-
-<!-- Kartlar: scripts/cards.py üretir, .github/workflows/cards.yml her saat "cards" dalına yazar -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-streak-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-streak-light.svg">
-  <img src="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-streak-dark.svg" width="100%" alt="GitHub contribution streak">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-stats-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-stats-light.svg">
-  <img src="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-stats-dark.svg" width="49%" alt="GitHub statistics">
-</picture>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-languages-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-languages-light.svg">
-  <img src="https://raw.githubusercontent.com/MrcDprm/mrcdprm/cards/card-languages-dark.svg" width="49%" alt="Most used languages">
-</picture>
-
-<br><br>
 
 <!-- Pac-Man: .github/scripts/pacman.mjs üretir, .github/workflows/pacman.yml her gün output dalına yazar -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mrcdprm/mrcdprm/output/pacman-contribution-graph-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mrcdprm/mrcdprm/output/pacman-contribution-graph.svg">
-  <img alt="Pac-Man game on the GitHub contribution graph" src="https://raw.githubusercontent.com/mrcdprm/mrcdprm/output/pacman-contribution-graph.svg">
+  <img src="https://raw.githubusercontent.com/mrcdprm/mrcdprm/output/pacman-contribution-graph.svg" width="100%" alt="Pac-Man game on the GitHub contribution graph">
 </picture>
 
 <br><br>
 
-<img src="https://rozet.dev/b/works_on/my_machine?c=f5c77e,131a25&t=131a25,f5c77e&lang=en" height="28" alt="Works on my machine">&nbsp;
-<img src="https://rozet.dev/b/compiled/with_tea?c=f5c77e,131a25&t=131a25,f5c77e&lang=en" height="28" alt="Compiled with tea">
-
-<br><br>
-
-<sub>miracdeprem.com · Istanbul</sub>
-
-</div>
+<img src="https://rozet.dev/badges/ataturkun-izindeyiz.svg" height="28" alt="Atatürk'ün izindeyiz">&nbsp;
+<img src="https://rozet.dev/b/works_on/my_machine?c=0E8F6E,0A6B53&lang=en" height="28" alt="Works on my machine">&nbsp;
+<img src="https://rozet.dev/b/compiled/with_tea?c=7A3E1D,3B2415&lang=en" height="28" alt="Compiled with tea">
