@@ -1,3 +1,10 @@
+<!-- Rozet: https://github.com/Ozkan-Gunduz/rozet -->
+<img align="left" src="https://rozet.dev/badges/ataturkun-izindeyiz.svg" height="28" alt="Atatürk'ün izindeyiz">
+
+<div align="right">English | <a href="README.tr.md">Türkçe</a></div>
+
+<br clear="both">
+
 <div align="center">
 
 <!-- Banner: scripts/banner/generate.py üretir (yerelde bir kez). Fotoğraf: assets/source/portrait.png -->
@@ -121,7 +128,7 @@ An iPhone game that motivates you to walk and run: a pixel character grows with 
 
 **🧠 Neuron 101** &nbsp;<sub>learning site · live</sub>
 <br>
-Teaches AI and machine learning from the ground up with step-by-step animations: 130 topics in 13 units, from vectors and derivatives to GANs, in Turkish and English. Hands-on scenes recompute each step from your own input, and every topic comes with code and a Colab notebook.
+Teaches AI and machine learning from the ground up with step-by-step animations: 153 topics in 15 units, from vectors and derivatives to AI agents, in Turkish and English. Hands-on scenes recompute each step from your own input, and every topic comes with code and a Colab notebook.
 <br>
 `Astro` `React` `TypeScript`
 <br>
