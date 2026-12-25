@@ -1,9 +1,10 @@
-<!-- Rozet: https://github.com/Ozkan-Gunduz/rozet -->
-<img align="left" src="https://rozet.dev/badges/ataturkun-izindeyiz.svg" height="28" alt="Atatürk'ün izindeyiz">
+<div align="right">
 
-<div align="right">English | <a href="README.tr.md">Türkçe</a></div>
+<!-- Amber olan, açık sayfanın dili -->
+<img src="https://img.shields.io/badge/English-f5c77e?style=for-the-badge" height="24" alt="English">&nbsp;
+<a href="README.tr.md"><img src="https://img.shields.io/badge/T%C3%BCrk%C3%A7e-131a25?style=for-the-badge" height="24" alt="Türkçe"></a>
 
-<br clear="both">
+</div>
 
 <div align="center">
 
@@ -195,5 +196,10 @@ Password manager with one encrypted vault file: Argon2id key derivation, XChaCha
 <br><br>
 
 <sub>miracdeprem.com · Istanbul</sub>
+
+<br>
+
+<!-- Rozet: https://github.com/Ozkan-Gunduz/rozet -->
+<img src="https://rozet.dev/badges/ataturkun-izindeyiz.svg" height="28" alt="Atatürk'ün izindeyiz">
 
 </div>
