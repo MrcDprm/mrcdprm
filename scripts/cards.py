@@ -1,10 +1,10 @@
-"""İstatistik, streak ve dil kartlarını SVG olarak üretir (sadece standart kütüphane).
+"""Seçili temanın banner'ını ve GitHub etkinlik kartını hazırlar (sadece standart kütüphane).
 
 Ortak servisler (github-readme-stats, streak-stats) sık sık çöküyor ya da kota
-doluyor; bu kartlar repodaki dosyalar olduğu için GitHub açık olduğu sürece görünür.
-GitHub Actions her gün çalıştırır (.github/workflows/cards.yml).
+doluyor; bu görseller repodaki dosyalar olduğu için GitHub açık olduğu sürece görünür.
+GitHub Actions her saat çalıştırır (.github/workflows/cards.yml).
 
-    GITHUB_TOKEN=... python scripts/cards.py --user MrcDprm --out assets
+    GITHUB_TOKEN=... python scripts/cards.py --user MrcDprm --theme sade --out dist
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import datetime as dt
 import html
 import json
 import os
+import shutil
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -22,13 +23,8 @@ from zoneinfo import ZoneInfo
 API = "https://api.github.com"
 FONT = "'Segoe UI',ui-sans-serif,-apple-system,Helvetica,Arial,sans-serif"
 
-# Gece Şehri paleti (portfolio/app/globals.css)
-THEMES = {
-    "dark": {"bg": "#131a25", "line": "#293444", "ink": "#eceff4", "muted": "#9ca7b8",
-             "subtle": "#6b788b", "accent": "#f5c77e", "track": "#1f2938"},
-    "light": {"bg": "#ecf0f5", "line": "#c4cdd9", "ink": "#161e2e", "muted": "#485468",
-              "subtle": "#68758a", "accent": "#a64d0a", "track": "#dde3eb"},
-}
+# Her tema bir klasör: banner-dark.svg, banner-light.svg ve kart renklerini tutan theme.json
+THEMES_DIR = Path(__file__).resolve().parents[1] / "themes"
 
 # GitHub'ın (linguist) dil renkleri
 LANG_COLOR = {
@@ -39,16 +35,14 @@ LANG_COLOR = {
     "Rust": "#dea584", "CMake": "#DA3434", "Dockerfile": "#384d54", "Jupyter Notebook": "#DA5B0B",
 }
 
-# Dil kartına sayılmayan repolar (bu profil reposu SVG ve script'ten ibaret)
+# Dil dağılımına sayılmayan repolar (bu profil reposu SVG ve script'ten ibaret)
 SKIP_REPOS = {"mrcdprm"}
 
-# Dil kartına sayılmayan diller: ders sitelerindeki MDX dosyaları kod değil, ders metni
+# Dil dağılımına sayılmayan diller: ders sitelerindeki MDX dosyaları kod değil, ders metni
 SKIP_LANGUAGES = {"MDX", "Markdown"}
 
 # Tema: renk adından renk koduna
 type Theme = dict[str, str]
-# Seri: gün sayısı, ilk gün, son gün; seri yoksa iki gün de None
-type Streak = tuple[int, dt.date | None, dt.date | None]
 
 
 # ---------------------------------------------------------------- API
@@ -78,8 +72,6 @@ YEAR_QUERY = """
 query($login:String!,$from:DateTime!,$to:DateTime!){
   user(login:$login){
     contributionsCollection(from:$from,to:$to){
-      totalCommitContributions
-      totalIssueContributions
       totalPullRequestContributions
       contributionCalendar{ weeks{ contributionDays{ date contributionCount } } }
     }
@@ -93,27 +85,25 @@ def today_in(tz: str) -> dt.date:
     return dt.datetime.now(ZoneInfo(tz)).date()
 
 
-def fetch_days(user: str, token: str, tz: str) -> tuple[list[tuple[dt.date, int]], dict[str, int]]:
-    """Hesap açıldığından bugüne her günün katkı sayısı ve toplam commit/issue/PR sayıları."""
+def fetch_days(user: str, token: str, tz: str) -> tuple[list[tuple[dt.date, int]], int]:
+    """Hesap açıldığından bugüne her günün katkı sayısı ve toplam PR sayısı."""
     created = graphql("query($l:String!){user(login:$l){createdAt}}", {"l": user}, token)["user"]["createdAt"]
     # "Bugün" kullanıcının saat dilimine göre: UTC'ye göre alınırsa gece yarısından sonraki
     # katkılar (İstanbul'da 00:00-03:00) bir sonraki çalışmaya kadar sayılmaz
     today = today_in(tz)
     days: dict[dt.date, int] = {}
-    totals = {"commits": 0, "issues": 0, "prs": 0}
+    prs = 0
     # GraphQL tek sorguda en fazla 1 yıl veriyor; yıl yıl istenir
     for year in range(int(created[:4]), today.year + 1):
         coll = graphql(YEAR_QUERY, {"login": user, "from": f"{year}-01-01T00:00:00Z",
                                     "to": f"{year}-12-31T23:59:59Z"}, token)["user"]["contributionsCollection"]
-        totals["commits"] += coll["totalCommitContributions"]
-        totals["issues"] += coll["totalIssueContributions"]
-        totals["prs"] += coll["totalPullRequestContributions"]
+        prs += coll["totalPullRequestContributions"]
         for week in coll["contributionCalendar"]["weeks"]:
             for d in week["contributionDays"]:
                 day = dt.date.fromisoformat(d["date"])
                 if day <= today:
                     days[day] = d["contributionCount"]
-    return sorted(days.items()), totals
+    return sorted(days.items()), prs
 
 
 def fetch_repos(user: str, token: str) -> list[dict[str, Any]]:
@@ -130,47 +120,21 @@ def fetch_repos(user: str, token: str) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------- hesaplar
 
 
-def streaks(days: list[tuple[dt.date, int]]) -> tuple[Streak, Streak]:
-    """(mevcut seri, başlangıç, bitiş) ve (en uzun seri, başlangıç, bitiş)."""
-    longest: Streak = (0, None, None)
-    run, start = 0, None
-    for day, count in days:
-        if count:
-            start = day if run == 0 else start
-            run += 1
-            if run > longest[0]:
-                longest = (run, start, day)
-        else:
-            run = 0
-
+def current_streak(days: list[tuple[dt.date, int]]) -> int:
+    """Bugüne kadar kesintisiz katkı yapılan gün sayısı."""
     # Bugün henüz bitmedi: bugün katkı yoksa seri dünden geriye sayılır
-    i = len(days) - 1
-    if i >= 0 and days[i][1] == 0:
-        i -= 1
-    end = days[i][0] if i >= 0 else None
-    current = 0
-    while i >= 0 and days[i][1]:
-        current += 1
-        i -= 1
-    cur_start = days[i + 1][0] if current else None
-    return (current, cur_start, end if current else None), longest
+    past = days[:-1] if days and days[-1][1] == 0 else days
+    run = 0
+    for _, count in reversed(past):
+        if not count:
+            break
+        run += 1
+    return run
 
 
-def fmt_date(d: dt.date | None) -> str:
-    return f"{d:%b} {d.day}, {d.year}" if d else "—"
-
-
-def fmt_range(a: dt.date | None, b: dt.date | None) -> str:
-    if not a or not b:
-        return "—"
-    if a == b:
-        return fmt_date(a)
-    left = f"{a:%b} {a.day}" if a.year == b.year else fmt_date(a)
-    return f"{left} – {fmt_date(b)}"
-
-
-def fmt_bytes(n: int) -> str:
-    return f"{n / 1_000_000:.2f} MB" if n >= 1_000_000 else f"{n / 1000:.0f} kB"
+def last_year(days: list[tuple[dt.date, int]]) -> int:
+    """Son 365 günün katkı toplamı. Takvim yılı alınsaydı sayı her 1 Ocak'ta sıfırlanırdı."""
+    return sum(count for _, count in days[-365:])
 
 
 def fmt_num(n: int) -> str:
@@ -184,83 +148,51 @@ def esc(s: str) -> str:
 # ---------------------------------------------------------------- kartlar
 
 
-def frame(w: int, h: int, t: Theme, label: str, body: str) -> str:
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'role="img" aria-label="{esc(label)}" font-family="{FONT}">'
-            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="{t["bg"]}" stroke="{t["line"]}"/>'
-            f"{body}</svg>")
-
-
-def streak_card(t: Theme, total: int, first: dt.date | None, last: dt.date, current: Streak, longest: Streak) -> str:
-    w, h = 1000, 200
-    col = w / 3
-    fire = ("M0-15c4 6 11 10 11 18a11 11 0 0 1-22 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-9 2-13z")
-    parts = [
-        f'<path d="M{col:.0f} 34V166M{2 * col:.0f} 34V166" stroke="{t["line"]}"/>',
-        # Toplam katkı
-        f'<text x="{col / 2:.0f}" y="94" text-anchor="middle" font-size="34" font-weight="700" fill="{t["ink"]}">{fmt_num(total)}</text>',
-        f'<text x="{col / 2:.0f}" y="128" text-anchor="middle" font-size="15" fill="{t["muted"]}">Total Contributions</text>',
-        f'<text x="{col / 2:.0f}" y="154" text-anchor="middle" font-size="12" fill="{t["subtle"]}">{esc(fmt_range(first, last))}</text>',
-        # Mevcut seri: halka + alev
-        f'<circle cx="{w / 2:.0f}" cy="76" r="42" fill="none" stroke="{t["track"]}" stroke-width="6"/>',
-        (f'<circle cx="{w / 2:.0f}" cy="76" r="42" fill="none" stroke="{t["accent"]}" stroke-width="6" '
-         f'stroke-dasharray="230 34" transform="rotate(-62 {w / 2:.0f} 76)"/>'),
-        (f'<path d="{fire}" transform="translate({w / 2:.0f} 30) scale(.62)" fill="{t["accent"]}" '
-         f'stroke="{t["bg"]}" stroke-width="5" paint-order="stroke"/>'),
-        f'<text x="{w / 2:.0f}" y="88" text-anchor="middle" font-size="32" font-weight="700" fill="{t["ink"]}">{current[0]}</text>',
-        f'<text x="{w / 2:.0f}" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="{t["accent"]}">Current Streak</text>',
-        f'<text x="{w / 2:.0f}" y="170" text-anchor="middle" font-size="12" fill="{t["subtle"]}">{esc(fmt_range(current[1], current[2]))}</text>',
-        # En uzun seri
-        f'<text x="{w - col / 2:.0f}" y="94" text-anchor="middle" font-size="34" font-weight="700" fill="{t["ink"]}">{longest[0]}</text>',
-        f'<text x="{w - col / 2:.0f}" y="128" text-anchor="middle" font-size="15" fill="{t["muted"]}">Longest Streak</text>',
-        f'<text x="{w - col / 2:.0f}" y="154" text-anchor="middle" font-size="12" fill="{t["subtle"]}">{esc(fmt_range(longest[1], longest[2]))}</text>',
-    ]
-    return frame(w, h, t, "GitHub contribution streak", "".join(parts))
-
-
-def stats_card(t: Theme, user: str, tiles: list[tuple[str, str]]) -> str:
-    w, h = 495, 210
-    parts = [
-        f'<text x="24" y="38" font-size="16" font-weight="700" fill="{t["accent"]}">{esc(user)}</text>',
-        f'<text x="{w - 24}" y="38" text-anchor="end" font-size="12" fill="{t["subtle"]}">at a glance</text>',
-        f'<path d="M24 52H{w - 24}" stroke="{t["line"]}"/>',
-    ]
+def activity_card(t: Theme, tiles: list[tuple[str, str]], langs: list[tuple[str, int]], total: int) -> str:
+    """Zeminsiz tek kart: üstte dört sayı, altta dil çubuğu ve açıklaması."""
+    w, h, y_bar = 1000, 176, 104
+    parts = [f'<clipPath id="bar"><rect y="{y_bar}" width="{w}" height="12" rx="6"/></clipPath>']
     for i, (value, label) in enumerate(tiles):
-        x = 24 + (i % 4) * 114
-        y = 98 + (i // 4) * 66
-        parts.append(f'<text x="{x}" y="{y}" font-size="25" font-weight="700" fill="{t["ink"]}">{esc(value)}</text>'
-                     f'<text x="{x}" y="{y + 19}" font-size="11.5" fill="{t["muted"]}">{esc(label)}</text>')
-    return frame(w, h, t, f"{user} GitHub statistics", "".join(parts))
-
-
-def languages_card(t: Theme, langs: list[tuple[str, int]], total: int) -> str:
-    w, h = 495, 210
-    x0, bar_w, y_bar = 24, w - 48, 66
-    parts = [
-        f'<text x="24" y="38" font-size="16" font-weight="700" fill="{t["accent"]}">Most used languages</text>',
-        f'<clipPath id="bar"><rect x="{x0}" y="{y_bar}" width="{bar_w}" height="10" rx="5"/></clipPath>',
-        f'<rect x="{x0}" y="{y_bar}" width="{bar_w}" height="10" rx="5" fill="{t["track"]}"/>',
-        '<g clip-path="url(#bar)">',
-    ]
-    x = float(x0)
+        x = i * w // len(tiles)
+        parts.append(f'<text x="{x}" y="42" font-size="40" font-weight="700" fill="{t["number"]}">{esc(value)}</text>'
+                     f'<text x="{x + 1}" y="70" font-size="17" fill="{t["muted"]}">{esc(label)}</text>')
+    # Gösterilmeyen küçük diller çubuğun sonunda boş kalır
+    parts.append(f'<g clip-path="url(#bar)"><rect y="{y_bar}" width="{w}" height="12" fill="{t["track"]}"/>')
+    x_bar = 0.0
     for name, size in langs:
-        seg = bar_w * size / total
-        parts.append(f'<rect x="{x:.2f}" y="{y_bar}" width="{seg + 0.6:.2f}" height="10" '
-                     f'fill="{LANG_COLOR.get(name, t["subtle"])}"/>')
-        x += seg
+        seg = w * size / total
+        parts.append(f'<rect x="{x_bar:.1f}" y="{y_bar}" width="{seg:.1f}" height="12" '
+                     f'fill="{LANG_COLOR.get(name, t["muted"])}"/>')
+        x_bar += seg
     parts.append("</g>")
+    x_text = 0.0
+    for name, size in langs:
+        label = "Jupyter" if name == "Jupyter Notebook" else name
+        # SVG'de yazı genişliği ölçülemez; harf başına ortalama genişlik ve yüzde için pay
+        step = len(label) * 8.6 + 78
+        if x_text + step > w:
+            break  # sığmayan küçük dillerin adı yazılmaz, payı çubukta kalır
+        parts.append(f'<circle cx="{x_text + 6:.0f}" cy="149" r="6" fill="{LANG_COLOR.get(name, t["muted"])}"/>'
+                     f'<text x="{x_text + 19:.0f}" y="155" font-size="16" fill="{t["ink"]}">{esc(label)} '
+                     f'<tspan fill="{t["muted"]}">{100 * size / total:.0f}%</tspan></text>')
+        x_text += step
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+            f'role="img" aria-label="GitHub activity" font-family="{FONT}">{"".join(parts)}</svg>')
 
-    # İki sütunlu açıklama: nokta, ad, boyut, yüzde
-    for i, (name, size) in enumerate(langs):
-        cx = 24 + (i % 2) * 236
-        cy = 108 + (i // 2) * 26
-        parts.append(
-            f'<circle cx="{cx + 5}" cy="{cy - 4}" r="5" fill="{LANG_COLOR.get(name, t["subtle"])}"/>'
-            f'<text x="{cx + 18}" y="{cy}" font-size="13" fill="{t["ink"]}">{esc(name)}</text>'
-            f'<text x="{cx + 168}" y="{cy}" text-anchor="end" font-size="12" fill="{t["subtle"]}">{fmt_bytes(size)}</text>'
-            f'<text x="{cx + 218}" y="{cy}" text-anchor="end" font-size="12" fill="{t["muted"]}">{100 * size / total:.1f}%</text>'
-        )
-    return frame(w, h, t, "Most used languages", "".join(parts))
+
+# ---------------------------------------------------------------- tema
+
+
+def theme_names() -> list[str]:
+    return sorted(p.parent.name for p in THEMES_DIR.glob("*/theme.json"))
+
+
+def load_theme(name: str) -> dict[str, Theme]:
+    """Kart renkleri. Ad yalnızca var olan klasörlerden biri olabilir, yol olarak kullanılamaz."""
+    if name not in theme_names():
+        raise SystemExit(f"Bilinmeyen tema: {name!r}. Seçenekler: {', '.join(theme_names())}")
+    theme: dict[str, Theme] = json.loads((THEMES_DIR / name / "theme.json").read_text(encoding="utf-8"))
+    return theme
 
 
 # ---------------------------------------------------------------- çalıştır
@@ -269,23 +201,21 @@ def languages_card(t: Theme, langs: list[tuple[str, int]], total: int) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--user", required=True)
-    ap.add_argument("--out", default="assets")
+    ap.add_argument("--theme", required=True)
+    ap.add_argument("--out", default="dist")
     ap.add_argument("--tz", default="Europe/Istanbul")
     args = ap.parse_args()
 
+    theme = load_theme(args.theme)
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         raise SystemExit("GITHUB_TOKEN ortam değişkeni gerekli.")
 
-    days, totals = fetch_days(args.user, token, args.tz)
-    total = sum(c for _, c in days)
-    first = next((d for d, c in days if c), None)
-    current, longest = streaks(days)
-    this_year = sum(c for d, c in days if d.year == days[-1][0].year)
+    days, prs = fetch_days(args.user, token, args.tz)
+    year_total, streak = last_year(days), current_streak(days)
 
     profile = request(f"{API}/users/{args.user}", token)
     repos = [r for r in fetch_repos(args.user, token) if not r["fork"]]
-    stars = sum(r["stargazers_count"] for r in repos)
 
     lang_bytes: dict[str, int] = {}
     for r in repos:
@@ -296,30 +226,26 @@ def main() -> None:
                 continue
             lang_bytes[name] = lang_bytes.get(name, 0) + size
     lang_total = sum(lang_bytes.values()) or 1
-    top = sorted(lang_bytes.items(), key=lambda kv: -kv[1])[:8]
+    top = sorted(lang_bytes.items(), key=lambda kv: -kv[1])[:7]
 
     tiles = [
-        (fmt_num(total), "Total contributions"),
-        (fmt_num(this_year), f"{days[-1][0].year} contributions"),
-        (fmt_num(totals["commits"]), "Commits"),
-        (fmt_num(totals["prs"]), "Pull requests"),
-        (fmt_num(totals["issues"]), "Issues"),
-        (fmt_num(profile["public_repos"]), "Public repos"),
-        (fmt_num(stars), "Stars earned"),
-        (fmt_num(profile["followers"]), "Followers"),
+        (fmt_num(year_total), "contributions in the last year"),
+        (fmt_num(streak), "day streak"),
+        (fmt_num(prs), "pull requests"),
+        (fmt_num(profile["public_repos"]), "public repositories"),
     ]
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for name, t in THEMES.items():
-        (out / f"card-streak-{name}.svg").write_text(
-            streak_card(t, total, first, days[-1][0], current, longest), encoding="utf-8")
-        (out / f"card-stats-{name}.svg").write_text(stats_card(t, args.user, tiles), encoding="utf-8")
-        (out / f"card-languages-{name}.svg").write_text(languages_card(t, top, lang_total), encoding="utf-8")
+    for mode, colors in theme.items():
+        card = activity_card(colors, tiles, top, lang_total)
+        (out / f"card-activity-{mode}.svg").write_text(card, encoding="utf-8")
+        shutil.copyfile(THEMES_DIR / args.theme / f"banner-{mode}.svg", out / f"banner-{mode}.svg")
+    # Saatlik çalışma son seçilen temayı bu dosyadan okur
+    (out / "theme.txt").write_text(f"{args.theme}\n", encoding="utf-8")
 
-    print(f"katkı {total}, seri {current[0]} (en uzun {longest[0]}), commit {totals['commits']}, "
-          f"issue {totals['issues']}, PR {totals['prs']}, "
-          f"repo {profile['public_repos']}, yıldız {stars}, dil {len(lang_bytes)}")
+    print(f"tema {args.theme}, son bir yıl {year_total}, seri {streak}, PR {prs}, "
+          f"repo {profile['public_repos']}, dil {len(lang_bytes)}")
 
 
 if __name__ == "__main__":
